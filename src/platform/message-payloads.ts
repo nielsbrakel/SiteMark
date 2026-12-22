@@ -9,6 +9,7 @@ import type {
 } from '../app/protocol';
 import { parseCommand } from '../core/commands/command-schema';
 import type { MarkId, SiteGroupId } from '../core/ids';
+import { SELECTOR_MAX } from '../core/limits';
 import { hexSchema, idSchema } from '../core/model/fields';
 import { parseWith } from '../core/model/issues';
 import type { SchemaResult } from '../core/model/schema';
@@ -24,7 +25,6 @@ type Parsers<K extends BackgroundMessageType> = {
   readonly [T in K]: Parser<DataOf<BackgroundProtocol, T>>;
 };
 
-const MAX_SELECTOR = 500;
 const MAX_ROUTE = 500;
 /** A DNS name is at most 253 characters; the reducer checks the host itself. */
 const MAX_HOSTNAME = 253;
@@ -48,7 +48,7 @@ const elementEffects = [
 ] as const satisfies readonly ElementEffectKind[];
 
 const savePick = z.strictObject({
-  selector: z.string().min(1).max(MAX_SELECTOR),
+  selector: z.string().min(1).max(SELECTOR_MAX),
   siteGroupId: idSchema<SiteGroupId>().exactOptional(),
   effects: z
     .array(z.enum(elementEffects))

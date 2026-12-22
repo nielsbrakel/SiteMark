@@ -14,7 +14,8 @@ let fade: ProximityFade | undefined;
 const boxes: HTMLElement[] = [];
 
 function track(options: Partial<ProximityFadeOptions> = {}): ProximityFade {
-  fade = createProximityFade({ elements: () => boxes, reducedMotion: () => false, ...options });
+  fade = createProximityFade({ reducedMotion: () => false, ...options });
+  for (const box of boxes) fade.add(box);
   return fade;
 }
 
@@ -78,14 +79,6 @@ describe('REQ-RND-013 proximity fade for ribbons and banners', () => {
     track();
     await pointerAt(280, 250);
     expect([opacityOf(top), opacityOf(corner)]).toEqual(['', '0.15']);
-  });
-
-  it('reads the nodes on every check, so new views take part', async () => {
-    track();
-    await pointerAt(10, 10);
-    const banner = aBox(0, 0, 400, 24);
-    await pointerAt(12, 10);
-    expect(opacityOf(banner)).toBe('0.15');
   });
 
   it('ignores nodes without a box (hidden views)', async () => {
@@ -153,9 +146,9 @@ describe('REQ-RND-013 proximity fade for ribbons and banners', () => {
 });
 
 describe('REQ-RND-013 proximity fade per view (the renderer adds each ribbon and banner)', () => {
-  it('fades a node added with add(), without an elements option', async () => {
-    const banner = aBox(0, 0, 400, 24);
+  it('restores a node that is taken out again', async () => {
     fade = createProximityFade({ reducedMotion: () => false });
+    const banner = aBox(0, 0, 400, 24);
     const untrack = fade.add(banner);
     await pointerAt(10, 10);
     expect(opacityOf(banner)).toBe('0.15');
@@ -201,7 +194,7 @@ describe('REQ-RND-013 proximity fade per view (the renderer adds each ribbon and
       aPageItem('ribbon', { text: 'PROD', corner: 'top-right' }),
       ctx,
     );
-    const fade = track({ elements: () => [] });
+    const fade = track();
     for (const node of fadeNodesOf(view.el)) fade.add(node);
     const [corner] = fadeNodesOf(view.el);
     await pointerAt(10, window.innerHeight - 10);

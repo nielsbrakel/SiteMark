@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { aTitlePrefixItem } from '../../../tests/unit/document-items';
-import { createDocumentEffects, type DocumentEffects } from './document-effects';
+import { createDocumentEffects } from './document-effects';
+import type { DocumentEffects } from './document-effects-port';
 
 let effects: DocumentEffects | undefined;
 
@@ -93,7 +94,7 @@ describe('REQ-MARK-009 title prefix', () => {
     const effects = track();
     effects.apply([aTitlePrefixItem('PROD')]);
     await pageSetsTitle('Orders');
-    effects.clear();
+    effects.dispose();
     expect(document.title).toBe('Orders');
   });
 
@@ -108,20 +109,15 @@ describe('REQ-MARK-009 title prefix', () => {
     const effects = track();
     effects.apply([aTitlePrefixItem('PROD')]);
     document.title = 'Something else';
-    effects.clear();
+    effects.dispose();
     expect(document.title).toBe('Something else');
   });
 
-  it('stops re-applying after clear() and after dispose()', async () => {
+  it('stops re-applying after dispose()', async () => {
     const effects = track();
     effects.apply([aTitlePrefixItem('PROD')]);
-    effects.clear();
+    effects.dispose();
     await pageSetsTitle('Orders');
     expect(document.title).toBe('Orders');
-    effects.apply([aTitlePrefixItem('PROD')]);
-    effects.dispose();
-    expect(document.title).toBe('Orders');
-    await pageSetsTitle('Invoices');
-    expect(document.title).toBe('Invoices');
   });
 });

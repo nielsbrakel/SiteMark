@@ -1,5 +1,6 @@
 import type { RegexErrorCode, SiteGroupErrorCode, UrlPatternErrorCode } from '../errors';
 import type { IdGen, PatternId, SiteGroupId } from '../ids';
+import { MAX_GROUP_ITEMS } from '../limits';
 import type { SiteGroup, SiteMarkState, UrlPattern } from '../model/schema';
 import { err, ok, type Result } from '../result';
 import { normalizeUrlPattern, type UrlPatternDraft } from '../url/match';
@@ -8,8 +9,6 @@ import { storedPattern } from './stored-pattern';
 
 // Shared by the URL pattern and exclude reducers (REQ-GRP-002, REQ-URL-003, REQ-URL-008): both
 // lists hold 0..50 patterns, validated and canonicalized by the URL engine before they are stored.
-
-const MAX_PATTERNS = 50;
 
 export type PatternList = 'patterns' | 'excludes';
 export type PatternErrorCode = SiteGroupErrorCode | UrlPatternErrorCode | RegexErrorCode;
@@ -42,7 +41,7 @@ export function addToList(
   idGen: IdGen,
 ): PatternResult {
   return updateGroup(state, groupId, (group): Result<SiteGroup, PatternErrorCode> => {
-    if (group[list].length >= MAX_PATTERNS) return err(LIMIT_CODE[list]);
+    if (group[list].length >= MAX_GROUP_ITEMS) return err(LIMIT_CODE[list]);
     const pattern = normalizeUrlPattern(draft);
     if (!pattern.ok) return pattern;
     return ok(

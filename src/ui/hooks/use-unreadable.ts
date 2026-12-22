@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { browserStateSource, type StateSource } from '@/ui/hooks/state-source';
-import { viewOfStored } from '@/ui/hooks/state-view';
+import { browserStateSource, type StateSource } from './state-source';
+import { viewOfStored } from './state-view';
 
 /**
  * Whether the stored data can't be read (REQ-DATA-001). The background then works with defaults and

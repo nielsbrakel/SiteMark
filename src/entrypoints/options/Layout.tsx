@@ -6,6 +6,7 @@ import { repositoryUrl } from '@/lib/site-links';
 import { GitHubIcon } from '@/ui/components/icons';
 import { Toast } from '@/ui/components/Toast';
 import { Wordmark } from '@/ui/components/Wordmark';
+import { useUnreadable } from '@/ui/hooks/use-unreadable';
 import { SiteLinks } from '@/ui/SiteLinks';
 import { DataPane } from './data/DataPane';
 import { GroupEditor } from './groups/GroupEditor';
@@ -24,7 +25,6 @@ import { ThemeControl } from './settings/ThemeControl';
 import { UnreadableBanner } from './UnreadableBanner';
 import { useDocumentTitle } from './use-document-title';
 import { usePaneFocus } from './use-pane-focus';
-import { useUnreadable } from './use-unreadable';
 import { WelcomePane } from './WelcomePane';
 
 export type LayoutProps = {

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { aPlan, onElement } from '../../../tests/unit/marker-renderer';
 import { createInMemoryLogger } from '../../app/testing/in-memory-logger';
+import { createDocumentEffects } from './document-effects';
 import { createHost } from './host';
 import { createRenderer, type Renderer } from './renderer';
 
@@ -19,6 +20,7 @@ function aRenderer(): Renderer {
     createHost: (options) => createHost({ ...options, isAlive: () => true }),
     logger: createInMemoryLogger(),
     labels: () => ({ collapseBanner: 'Collapse banner', expandBanner: 'Show banner' }),
+    documentEffects: createDocumentEffects(),
   });
   renderers.push(renderer);
   return renderer;

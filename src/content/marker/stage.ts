@@ -1,8 +1,8 @@
 import type { Logger } from '../../app/ports';
 import type { PlanDiff } from '../../core/render/diff-plan';
-import type { RenderItem, RenderPlan } from '../../core/render/render-plan';
+import type { RenderPlan } from '../../core/render/render-plan';
 import type { MarkStatus } from '../../core/render/status';
-import type { DrawnItem, ViewLabels } from '../../shared/marker-view/effect-view';
+import { isDrawn, type ViewLabels } from '../../shared/marker-view/effect-view';
 import { markerViewCss } from '../../shared/marker-view/marker-view-css';
 import { createElementMarks, isElementItem } from './element-marks';
 import type { Host, HostOptions } from './host';
@@ -35,10 +35,6 @@ export type Stage = {
   /** Removes the views and the host. */
   close(): void;
 };
-
-function isDrawn(item: RenderItem): item is DrawnItem {
-  return item.effect !== 'titlePrefix' && item.effect !== 'favicon';
-}
 
 export function openStage(deps: StageDeps): Stage {
   let isClosing = false;

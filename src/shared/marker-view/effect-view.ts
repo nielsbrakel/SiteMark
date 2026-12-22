@@ -7,6 +7,10 @@ import type { RenderItem } from '../../core/render/render-plan';
 /** A render item that is drawn in the page (title prefix and favicon are document effects). */
 export type DrawnItem = Exclude<RenderItem, { readonly effect: 'titlePrefix' | 'favicon' }>;
 
+export function isDrawn(item: RenderItem): item is DrawnItem {
+  return item.effect !== 'titlePrefix' && item.effect !== 'favicon';
+}
+
 type Effect = DrawnItem['effect'];
 
 /** A page item of one effect, e.g. `PageItemOf<'banner'>`. */

@@ -65,8 +65,3 @@ export function publishedRoutes(current: WebsiteMilestone): readonly Route[] {
   const reached = MILESTONES.indexOf(current);
   return ROUTES.filter((route) => MILESTONES.indexOf(route.milestone) <= reached);
 }
-
-/** Published routes that appear in the header navigation. */
-export function navRoutes(current: WebsiteMilestone): readonly Route[] {
-  return publishedRoutes(current).filter((route) => route.nav);
-}

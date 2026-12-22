@@ -1,5 +1,6 @@
 import type { RegexErrorCode, SiteGroupErrorCode, UrlPatternErrorCode } from '../errors';
 import type { SiteGroupId } from '../ids';
+import { MAX_SITE_GROUPS, NAME_MAX } from '../limits';
 import type { SiteGroup, SiteMarkState } from '../model/schema';
 import { cleanText } from '../model/text';
 import { err, ok, type Result } from '../result';
@@ -7,9 +8,6 @@ import type { CommandDeps, CommandOf } from './command';
 import { recheckPatterns } from './stored-pattern';
 
 // Reducers for site groups (REQ-GRP-001…004). They leave `revision` to the dispatcher.
-
-const MAX_SITE_GROUPS = 200;
-export const NAME_MAX = 40;
 
 type GroupResult = Result<SiteMarkState, SiteGroupErrorCode>;
 
@@ -25,7 +23,7 @@ function indexOf(state: SiteMarkState, id: SiteGroupId): number {
 }
 
 /** `index` clamped to the insert positions of `list` (0…length). */
-function clamped(index: number, list: readonly unknown[]): number {
+export function clamped(index: number, list: readonly unknown[]): number {
   return Math.min(Math.max(index, 0), list.length);
 }
 

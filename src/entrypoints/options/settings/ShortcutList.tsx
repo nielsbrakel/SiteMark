@@ -4,8 +4,8 @@ import { canOpenShortcutSettings, openShortcutSettings } from '@/platform/shortc
 import { Button } from '@/ui/components/Button';
 import { Keys } from '@/ui/components/Keys';
 import { HelpTip } from '@/ui/HelpTip';
+import { useShortcuts } from '@/ui/hooks/use-shortcuts';
 import styles from '../Pane.module.css';
-import { useShortcuts } from './use-shortcut';
 
 /** The manifest commands in the order they are shown, with their descriptions. */
 const COMMANDS: readonly { name: string; label: MessageKey }[] = [

@@ -1,4 +1,5 @@
 import { classNames } from '@/ui/components/class-names';
+import { GitHubIcon } from '@/ui/components/icons';
 import { Wordmark } from '@/ui/components/Wordmark';
 import { repositoryUrl } from '../config/repository';
 import type { Locale } from '../i18n/locales';
@@ -7,7 +8,6 @@ import type { PageProps } from '../pages/page-props';
 import type { Route } from '../routes/routes';
 import { routePath } from '../routes/urls';
 import { ExternalLink } from './ExternalLink';
-import { GitHubIcon } from './GitHubIcon';
 import styles from './Header.module.css';
 import { LanguageSwitch } from './LanguageSwitch';
 import { pageLabel } from './page-labels';

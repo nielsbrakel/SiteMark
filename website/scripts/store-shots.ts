@@ -11,7 +11,7 @@ import { screenshotThemes } from '../src/content/screenshots';
 import { type Locale, websiteLocales } from '../src/i18n/locales';
 import { SEEDS, serveDemoPage } from './scene';
 import { type Box, MARK } from './store-art';
-import { repository } from './store-capture-tools';
+import { overlaps, repository } from './store-capture-tools';
 import { captureStoreShots } from './store-captures';
 import type { Slide } from './store-slides';
 import { slides } from './store-slides';
@@ -62,9 +62,6 @@ async function seedStoreGroups(
   return `#/groups/${group?.id}/marks/${group?.marks[0]?.id}`;
 }
 
-const overlap = (a: Box, b: Box) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
 /** The note boxes on the board, in the order the notes were added. */
 async function noteBoxes(board: Page): Promise<Box[]> {
   return board
@@ -76,9 +73,9 @@ async function noteBoxes(board: Page): Promise<Box[]> {
 function clash(box: Box, slide: Slide, others: Box[]): string | undefined {
   const off = box.x < 8 || box.y < 8 || box.x + box.width > 1272 || box.y + box.height > 792;
   if (off) return 'off the slide';
-  if (slide.targets.some((target) => overlap(box, target))) return 'over a target';
-  if (slide.avoid.some((text) => overlap(box, text))) return 'over page text';
-  if (others.some((other) => overlap(box, other))) return 'over another note';
+  if (slide.targets.some((target) => overlaps(box, target))) return 'over a target';
+  if (slide.avoid.some((text) => overlaps(box, text))) return 'over page text';
+  if (others.some((other) => overlaps(box, other))) return 'over another note';
   return undefined;
 }
 

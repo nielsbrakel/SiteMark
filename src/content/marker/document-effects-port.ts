@@ -9,20 +9,18 @@ type DocumentItem = Extract<RenderItem, { readonly effect: 'titlePrefix' | 'favi
 
 /**
  * The single owner of the title prefix and the favicon (plan §3.3, D-230), plugged into the
- * renderer. Until T-090/T-091 provide it, the renderer uses `noDocumentEffects`.
+ * renderer (document-effects.ts).
  */
 export type DocumentEffects = {
   /** The plan's current document items, whenever they change; `[]` strips and restores. */
   apply(items: readonly DocumentItem[]): void;
+  /**
+   * The favicon tint's settled status: `off` without a favicon item (or while the original is
+   * still loading), else `available` or `unavailable` (REQ-MARK-010).
+   */
   faviconStatus(): FaviconStatus;
-  /** Restores the title and the favicon. */
+  /** Restores the title and the favicon and stops watching the page. */
   dispose(): void;
-};
-
-export const noDocumentEffects: DocumentEffects = {
-  apply: () => undefined,
-  faviconStatus: () => 'off',
-  dispose: () => undefined,
 };
 
 function isDocumentItem(item: RenderItem): item is DocumentItem {

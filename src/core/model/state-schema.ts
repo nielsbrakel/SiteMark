@@ -1,11 +1,10 @@
 import type { core, ZodType } from 'zod';
+import { MAX_SITE_GROUPS } from '../limits';
 import { type RegexBudgetErrorCode, regexBudgetError } from '../url/regex-budget';
 import { siteGroupSchema } from './group-schema';
 import type { SiteMarkState } from './schema';
 import { reportDuplicateIds } from './unique-ids';
 import { z } from './zod';
-
-const MAX_SITE_GROUPS = 200;
 
 /** ≤ 200 site groups; shared with the export envelope (src/core/data/export-schema.ts). */
 export const siteGroupsSchema = z

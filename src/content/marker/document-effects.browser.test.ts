@@ -1,10 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { aFaviconItem, aTitlePrefixItem } from '../../../tests/unit/document-items';
-import {
-  createDocumentEffects,
-  type DocumentEffects,
-  type DocumentEffectsOptions,
-} from './document-effects';
+import { createDocumentEffects, type DocumentEffectsOptions } from './document-effects';
+import type { DocumentEffects } from './document-effects-port';
 
 const RED = [201, 58, 46];
 const WHITE = [255, 255, 255];
@@ -115,7 +112,7 @@ describe('REQ-MARK-010 favicon tint', () => {
     await settledStatus(effects, 'available');
     expect(first.isConnected).toBe(false);
 
-    effects.clear();
+    effects.dispose();
     expect(effects.faviconStatus()).toBe('off');
     expect(iconLinks()).toEqual([first, second]);
     expect(second.nextSibling).toBe(after);
@@ -194,7 +191,7 @@ describe('REQ-MARK-010 favicon tint', () => {
     const original = addIconLink(blueIcon());
     const effects = track();
     effects.apply([aFaviconItem()]);
-    effects.clear();
+    effects.dispose();
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(effects.faviconStatus()).toBe('off');
     expect(iconLinks()).toEqual([original]);

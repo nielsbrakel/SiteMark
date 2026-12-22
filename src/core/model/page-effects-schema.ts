@@ -1,3 +1,4 @@
+import { EFFECT_TEXT_MAX, RANGES } from '../limits';
 import { atLeastOneEffect, intRange, userText } from './fields';
 import { z } from './zod';
 
@@ -5,7 +6,7 @@ import { z } from './zod';
 
 /** Shared by page and element marks (REQ-MARK-002). Its text is the non-color cue (REQ-MARK-015). */
 export const ribbonSchema = z.strictObject({
-  text: userText(1, 16),
+  text: userText(1, EFFECT_TEXT_MAX.ribbon),
   corner: z.enum(['top-left', 'top-right', 'bottom-left', 'bottom-right']),
 });
 
@@ -14,20 +15,23 @@ export const pageEffectsSchema = z
     ribbon: ribbonSchema.exactOptional(),
     banner: z
       .strictObject({
-        text: userText(1, 60),
+        text: userText(1, EFFECT_TEXT_MAX.banner),
         edge: z.enum(['top', 'bottom']),
         size: z.enum(['compact', 'regular']),
       })
       .exactOptional(),
-    frame: z.strictObject({ widthPx: intRange(2, 16) }).exactOptional(),
-    tint: z.strictObject({ opacityPct: intRange(3, 15) }).exactOptional(),
+    frame: z.strictObject({ widthPx: intRange(...RANGES.frame) }).exactOptional(),
+    tint: z.strictObject({ opacityPct: intRange(...RANGES.tint.page) }).exactOptional(),
     stripes: z
-      .strictObject({ opacityPct: intRange(5, 40), area: z.enum(['edge', 'full']) })
+      .strictObject({ opacityPct: intRange(...RANGES.stripes), area: z.enum(['edge', 'full']) })
       .exactOptional(),
     watermark: z
-      .strictObject({ text: userText(1, 24), opacityPct: intRange(4, 12) })
+      .strictObject({
+        text: userText(1, EFFECT_TEXT_MAX.watermark),
+        opacityPct: intRange(...RANGES.watermark),
+      })
       .exactOptional(),
-    titlePrefix: z.strictObject({ text: userText(1, 16) }).exactOptional(),
+    titlePrefix: z.strictObject({ text: userText(1, EFFECT_TEXT_MAX.titlePrefix) }).exactOptional(),
     favicon: z.strictObject({}).exactOptional(),
   })
   .refine(...atLeastOneEffect);

@@ -55,7 +55,7 @@ const inside = (box: Box, area: Box) =>
   box.x + box.width <= area.x + area.width &&
   box.y + box.height <= area.y + area.height;
 
-const overlaps = (a: Box, b: Box) =>
+export const overlaps = (a: Box, b: Box) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /** Captures `clip` (the viewport by default) with the boxes of `targets`, which must lie inside it. */

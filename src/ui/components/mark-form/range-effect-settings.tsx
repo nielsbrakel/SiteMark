@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
+import { RANGES } from '@/core/limits';
 import type { ElementEffects, PageEffects } from '@/core/model/schema';
 import { Switch } from '../Switch';
-import { RANGES, type TargetKind } from './effect-catalog';
+import type { TargetKind } from './effect-catalog';
 import styles from './MarkForm.module.css';
 import { Choice, type Effects, Range, type SetEffect } from './setting-controls';
 import { useT } from './translate';

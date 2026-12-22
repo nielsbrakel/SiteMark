@@ -3,8 +3,8 @@ import { t } from '@/lib/i18n/browser-source';
 import { Button } from '@/ui/components/Button';
 import { Keys } from '@/ui/components/Keys';
 import { HelpTip } from '@/ui/HelpTip';
+import { useShortcuts } from '@/ui/hooks/use-shortcuts';
 import styles from './Actions.module.css';
-import { useShortcuts } from './use-shortcuts';
 
 export type ActionsProps = {
   /** Starts the picker; left out where SiteMark can't run (REQ-POP-005). */
@@ -16,8 +16,8 @@ export function Actions({ onPick }: ActionsProps): ReactNode {
   const shortcuts = useShortcuts();
   // One line of key caps; a command without a shortcut, or picking where it can't run, is left out.
   const hints = [
-    [onPick && shortcuts['start-picker'], 'popupShortcutPick'],
-    [shortcuts['toggle-hide'], 'popupShortcutHide'],
+    [onPick && shortcuts?.get('start-picker'), 'popupShortcutPick'],
+    [shortcuts?.get('toggle-hide'), 'popupShortcutHide'],
   ] as const;
   const shown = hints.flatMap(([shortcut, label]) => (shortcut ? [{ shortcut, label }] : []));
   return (

@@ -1,10 +1,10 @@
 import { type AST, RegExpParser, visitRegExpAST } from '@eslint-community/regexpp';
 import type { RegexErrorCode } from '../errors';
+import { PATTERN_MAX } from '../limits';
 import { err, ok, type Result } from '../result';
 import { memoize } from './memo';
 import { regexCost } from './regex-cost';
 
-const MAX_LENGTH = 500;
 /** Worst-case backtracking steps of one `test` (see regex-cost.ts). */
 const MAX_STEPS = 10_000_000;
 /** The flags are fixed by the code (REQ-URL-004): unicode mode, nothing else. */
@@ -52,7 +52,7 @@ function hasUnsafeSyntax(pattern: AST.Pattern): boolean {
 
 /** The worst-case steps of a regex in the safe subset, or why it isn't. */
 function checkRegex(source: string): Result<number, RegexErrorCode> {
-  if (source.length > MAX_LENGTH) return err('regexTooLong');
+  if (source.length > PATTERN_MAX) return err('regexTooLong');
   const pattern = source === '' ? undefined : parse(source);
   if (!pattern) return err('regexInvalid');
   if (hasUnsafeSyntax(pattern)) return err('regexUnsafe');

@@ -6,7 +6,6 @@ import { createView } from '../../shared/marker-view/create-view';
 import type { ViewLabels } from '../../shared/marker-view/effect-view';
 import {
   type DocumentEffects,
-  noDocumentEffects,
   showDocumentEffects,
   syncDocumentEffects,
 } from './document-effects-port';
@@ -21,7 +20,7 @@ export type RendererDeps = {
   /** Read once per host, so an idle tab never touches i18n. */
   readonly labels: () => ViewLabels;
   readonly createView?: ViewFactory;
-  readonly documentEffects?: DocumentEffects;
+  readonly documentEffects: DocumentEffects;
   /** Called after a view mounted, with a Disposer that goes with the view (e.g. T-093). */
   readonly onViewMount?: ViewMountHook;
   /** The tab status may have changed (a plan, a resolved element, the hidden state). */
@@ -66,7 +65,7 @@ function statusOf(stage: Stage | undefined, effects: DocumentEffects, hidden: bo
  * item and every step of every view is isolated, so one failing effect never takes the others.
  */
 export function createRenderer(deps: RendererDeps): Renderer {
-  const documentEffects = deps.documentEffects ?? noDocumentEffects;
+  const { documentEffects } = deps;
   const changed = () => deps.onStatusChange?.();
   const stageDeps = {
     ...deps,
