@@ -6,7 +6,7 @@ import type { BrowserContext, Page, Worker } from '@playwright/test';
 export type TabsApi = { tabs: { query(info: object): Promise<{ id?: number; url?: string }[]> } };
 
 /** The id of the tab showing `url` (visible to the background on granted origins only). */
-async function tabIdOf(worker: Worker, url: string): Promise<number> {
+export async function tabIdOf(worker: Worker, url: string): Promise<number> {
   const id = await worker.evaluate(async (wanted) => {
     const { chrome } = globalThis as unknown as { chrome: TabsApi };
     const tabs = await chrome.tabs.query({});

@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { type Outcome, playwrightOutcome, vitestOutcome } from './outcome.ts';
+import { type Outcome, playwrightOutcome, sumOutcomes, vitestOutcome } from './outcome.ts';
 import {
   type Commit,
   pairRounds,
@@ -101,16 +101,6 @@ function runPlaywright(worktree: string, files: string[], suite: PlaywrightSuite
     : noReport();
 }
 
-const sum = (outcomes: Outcome[]): Outcome =>
-  outcomes.reduce(
-    (total, next) => ({
-      passed: total.passed + next.passed,
-      failed: total.failed + next.failed,
-      unexpected: [...total.unexpected, ...next.unexpected],
-    }),
-    { passed: 0, failed: 0, unexpected: [] as string[] },
-  );
-
 /** What the install depends on at `sha`: the lockfile and every package.json. */
 function dependenciesAt(sha: string): string {
   return git('ls-tree', '-r', sha, '--', 'pnpm-lock.yaml', 'package.json', 'website/package.json');
@@ -136,7 +126,7 @@ function runTests(worktree: string, sha: string, files: TestFiles): Outcome {
   if (e2e.length) outcomes.push(runPlaywright(worktree, e2e, EXTENSION_E2E));
   const website = existing(files.websitePlaywright);
   if (website.length) outcomes.push(runPlaywright(worktree, website, WEBSITE_E2E));
-  return sum(outcomes);
+  return sumOutcomes(outcomes);
 }
 
 const noReport = (): Outcome => ({

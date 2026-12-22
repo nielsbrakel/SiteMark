@@ -45,8 +45,8 @@ function fileOutcome(file: VitestFile): Outcome {
   };
 }
 
-export function vitestOutcome(report: unknown): Outcome {
-  return ((report as VitestReport).testResults ?? []).map(fileOutcome).reduce(
+export const sumOutcomes = (outcomes: Outcome[]): Outcome =>
+  outcomes.reduce(
     (total, next) => ({
       passed: total.passed + next.passed,
       failed: total.failed + next.failed,
@@ -54,6 +54,9 @@ export function vitestOutcome(report: unknown): Outcome {
     }),
     { passed: 0, failed: 0, unexpected: [] as string[] },
   );
+
+export function vitestOutcome(report: unknown): Outcome {
+  return sumOutcomes(((report as VitestReport).testResults ?? []).map(fileOutcome));
 }
 
 function collect(suite: PlaywrightSuite, outcome: Outcome): void {
