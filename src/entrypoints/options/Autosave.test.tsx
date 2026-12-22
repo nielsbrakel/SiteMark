@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 import type { SiteGroup } from '@/core/model/schema';
 import { aPageMark, aSiteGroup, aState } from '@/core/testing/builders';
 import { atHash, optionsBackground } from '../../../tests/unit/options-background';
@@ -8,6 +9,9 @@ import { OptionsApp } from './App';
 
 const tinted = aPageMark({ effects: { tint: { opacityPct: 8 } } });
 const prod = aSiteGroup({ name: 'Production', marks: [tinted] });
+
+const ribboned = aPageMark({ effects: { ribbon: { text: 'PROD', corner: 'top-right' } } });
+const labelled = aSiteGroup({ name: 'Production', marks: [ribboned] });
 
 async function openAt(hash: string, group: SiteGroup = prod) {
   const background = optionsBackground(aState({ siteGroups: [group] }));
@@ -21,6 +25,16 @@ const nameField = () => byLabel('Name', byRole('main'));
 const saved = () => screen.queryByText('Saved');
 /** Autosave waits for a pause in typing; give it time to pass. */
 const afterPause = { timeout: 3000 };
+
+/** A background that needs a moment to store a change, like one that was asleep. */
+function slowStorage() {
+  const { local } = fakeBrowser.storage;
+  const set = local.set.bind(local);
+  vi.spyOn(local, 'set').mockImplementation(async (items) => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await set(items);
+  });
+}
 
 function type(control: HTMLElement, ...values: string[]) {
   for (const value of values) fireEvent.change(control, { target: { value } });
@@ -65,6 +79,36 @@ describe('REQ-OPT-006 changes save themselves, debounced, with a subtle Saved st
       type: 'updateMark',
       mark: { effects: { tint: { opacityPct: 11 } } },
     });
+  });
+
+  it('keeps a slider change when the mark editor closes before the pause is over', async () => {
+    const background = await openAt(`#/groups/${prod.id}/marks/${tinted.id}`);
+    type(byRole('slider', { name: 'Tint opacity' }), '11');
+    act(() => {
+      atHash(`#/groups/${prod.id}`);
+      window.dispatchEvent(new Event('hashchange'));
+    });
+    await waitFor(() => expect(background.commands).toHaveLength(1), afterPause);
+    expect(background.state().siteGroups[0]?.marks[0]?.effects).toEqual({
+      tint: { opacityPct: 11 },
+    });
+  });
+
+  it('keeps both changes when the second comes before the first is stored', async () => {
+    slowStorage();
+    const background = await openAt(`#/groups/${labelled.id}/marks/${ribboned.id}`, labelled);
+    const text = byLabel('Ribbon text');
+    type(text, 'LIVE');
+    fireEvent.blur(text);
+    fireEvent.click(byRole('switch', { name: 'Favicon' }));
+    await waitFor(() => expect(background.commands).toHaveLength(2));
+    await waitFor(() =>
+      expect(background.state().siteGroups[0]?.marks[0]?.effects).toEqual({
+        ribbon: { text: 'LIVE', corner: 'top-right' },
+        favicon: {},
+      }),
+    );
+    await waitFor(() => expect(saved()).not.toBeNull());
   });
 
   it('saves the native color picker once it stops moving', async () => {
