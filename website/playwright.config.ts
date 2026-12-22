@@ -14,6 +14,10 @@ const inPlaywrightImage = existsSync('/ms-playwright');
 // under the real base path /SiteMark/. `pnpm web:test:e2e` builds the website first.
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Tests only read a static site, each in its own browser context. CI runners have four cores, and
+  // Playwright would use half of them.
+  fullyParallel: true,
+  ...(ci && { workers: 4 }),
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   // A test that only passes on retry is a bug, not a pass (TEST-09).
