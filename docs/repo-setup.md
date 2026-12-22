@@ -102,7 +102,7 @@ It is rendered from `design/social-preview.svg` by `pnpm icons`.
 - Commits: `test(T-xxx): red — …`, `feat(T-xxx): green — …`, `refactor(T-xxx): …`, `chore(T-xxx): …`,
   `docs: …`, `fix(bug): …`. Enforced by commitlint (T-021).
 - One PR per task group. PRs with user-visible changes add a line to `CHANGELOG.md`.
-- Tags: `v0.1.0` for M1 up to `v1.0.0` for M8. After that, one tag per release, as [release.md](release.md) describes.
+- Tags: one per release, from `v1.1.0` (the first store release), as [release.md](release.md) describes.
 
 ## 7. Store publishing (M8, D-227)
 

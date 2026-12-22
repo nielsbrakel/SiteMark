@@ -41,7 +41,7 @@ Milestones M0 to M6 are finished. Their tasks are in [archive/tasks.md](archive/
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------- | ------ |
 | T-152 | `PRIVACY.md` final review (drafted in website T-213, D-249), store listings (en/nl) with website URLs, permission justifications, screenshots, promo tile, `SOURCE_REVIEW.md` | REQ-PRIV-007, REQ-NFR-006 | review                                                                      | ✅     |
 | T-153 | `release.yml`: zips, provenance + SHA256SUMS, zip manifest assertions, `wxt submit` in env `store`                                                                            | REQ-SEC-008, REQ-NFR-006  | `tests/unit/release-workflow.test.ts`, `scripts/check-release-zips.test.ts` | ✅     |
-| T-154 | Release v1.0.0 and submit it to the stores (hand-written changelog, D-293)                                                                                                    | REQ-NFR-006               | release checklist                                                           | ☐      |
+| T-154 | First release to Chrome, Edge and Firefox, shipped as v1.1.0 (v1.0.0 was never tagged; hand-written changelog, D-293)                                                         | REQ-NFR-006               | release checklist                                                           | ✅     |
 
 ## M9 — Safari (later)
 
