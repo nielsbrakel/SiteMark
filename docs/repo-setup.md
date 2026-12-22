@@ -44,7 +44,8 @@ pnpm exec playwright install chromium   # once, for e2e / browser-mode tests
 
 - **Workflows:** actions pinned by commit SHA (with a `# vX.Y.Z` comment) and images by digest, `permissions: {}` at
   the top and minimal per job, `persist-credentials: false`, a `timeout-minutes` on every job. The shared setup lives
-  in `.github/actions/setup`. **`ci-ok`** needs every other job and is a required check, next to **`security-ok`**.
+  in `.github/actions/setup`. **`ci-ok`** needs every other job and is a required check, next to **`security-ok`**. Short checks are steps of
+  `static`, not jobs: a job costs about 20 s of setup (D-306).
 - **Playwright:** `@playwright/test` is pinned exactly and CI runs browsers in `mcr.microsoft.com/playwright` with the
   same version. Bump both together (Dependabot keeps it out of the dev-dependency group).
 - **Dependencies:** `pnpm-workspace.yaml` sets `strictDepBuilds` (no install scripts unless listed in
@@ -167,4 +168,4 @@ part of `ci-ok`); a push to `main` that changes the website or one of its inputs
    `gh repo edit nielsbrakel/SiteMark --homepage https://nielsbrakel.github.io/SiteMark/`.
 
 The repository must stay **public**: Pages on a free plan needs a public repository. The privacy policy's
-`Last updated` date is checked on every pull request that changes `PRIVACY*.md` (the `policy-date` job).
+`Last updated` date is checked on every pull request that changes `PRIVACY*.md` (the `static` job).

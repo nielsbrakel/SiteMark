@@ -5,7 +5,7 @@ import path from 'node:path';
 export type Target = 'chrome' | 'edge' | 'firefox' | 'safari';
 const ALL_TARGETS: Target[] = ['chrome', 'edge', 'firefox', 'safari'];
 
-/** Targets under test: `SITEMARK_TARGETS=chrome,firefox`, or all four. CI passes its matrix entry. */
+/** Targets under test: `SITEMARK_TARGETS=chrome,firefox`, or all four. The release passes its list. */
 export function targets(): Target[] {
   const selected = process.env.SITEMARK_TARGETS?.split(',').filter(Boolean) as Target[] | undefined;
   return selected?.length ? selected : ALL_TARGETS;

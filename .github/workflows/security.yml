@@ -15,9 +15,10 @@ on:
 # Every job declares its own minimal permissions (REQ-SEC-009, D-238).
 permissions: {}
 
+# Only a new push to the same pull request cancels a run; runs on main and the schedule all finish.
 concurrency:
-  group: security-${{ github.ref }}
-  cancel-in-progress: true
+  group: security-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   codeql:
@@ -46,57 +47,52 @@ jobs:
           category: /language:${{ matrix.language }}
 
   zap:
-    name: ZAP baseline (${{ matrix.target }})
+    name: ZAP baseline (website, extension)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: website
-            build: pnpm web:build
-            dir: website/dist/client
-            path: ''
-          # The popup and options pages as static files: ZAP sees their markup, scripts and
-          # headers, not the browser APIs they need. The runtime attack probes are in
-          # tests/e2e/attack-surface.spec.ts.
-          - target: extension
-            build: pnpm build
-            dir: .output/chrome-mv3
-            path: options.html
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: $BUILD
-        env:
-          BUILD: ${{ matrix.build }}
-      - name: Serve the build
+      - run: pnpm web:build
+      - run: pnpm build
+      - name: Serve both builds
         run: |
-          python3 -m http.server 8080 --bind 127.0.0.1 --directory "$DIR" &
-          for _ in $(seq 20); do curl -fsS "http://127.0.0.1:8080/$TARGET_PATH" >/dev/null && exit 0; sleep 1; done
-          exit 1
-        env:
-          DIR: ${{ matrix.dir }}
-          TARGET_PATH: ${{ matrix.path }}
+          serve() {
+            python3 -m http.server "$2" --bind 127.0.0.1 --directory "$1" &
+            curl -fsS --retry 20 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$2/$3" >/dev/null
+          }
+          serve website/dist/client 8080 ''
+          serve .output/chrome-mv3 8081 options.html
+      # The scans mostly wait, so they run side by side. The popup and options pages are scanned as static
+      # files: ZAP sees their markup, scripts and headers, not the browser APIs they need. The runtime
+      # attack probes are in tests/e2e/attack-surface.spec.ts.
       # Exit code 1 = a FAIL-level alert (fails the job), 2 = warnings only (reported in the
       # artifact, accepted), 3 = ZAP itself failed. Tune levels in .zap/rules.tsv.
-      - name: ZAP baseline scan
+      - name: ZAP baseline scans
         run: |
-          mkdir -p zap-report && cp .zap/rules.tsv zap-report/ && chmod -R 777 zap-report
-          docker run --rm --network host -v "$PWD/zap-report:/zap/wrk:rw" \
-            ghcr.io/zaproxy/zaproxy@sha256:5ccfff9a411743ab2615136a2edd7416bec9ce41572fa94e935df38c14adb2b6 \
-            zap-baseline.py -t "http://127.0.0.1:8080/$TARGET_PATH" -c rules.tsv -r report.html -J report.json || code=$?
-          [ "${code:-0}" -le 2 ] || exit "$code"
-        env:
-          TARGET_PATH: ${{ matrix.path }}
+          image=ghcr.io/zaproxy/zaproxy@sha256:5ccfff9a411743ab2615136a2edd7416bec9ce41572fa94e935df38c14adb2b6
+          docker pull --quiet "$image"
+          scan() {
+            local dir="$PWD/zap-report/$1" code=0
+            mkdir -p "$dir" && cp .zap/rules.tsv "$dir/" && chmod -R 777 "$dir"
+            docker run --rm --network host -v "$dir:/zap/wrk:rw" "$image" \
+              zap-baseline.py -t "$2" -c rules.tsv -r report.html -J report.json || code=$?
+            [ "$code" -eq 0 ] || [ "$code" -eq 2 ] || { echo "::error::ZAP failed on the $1 (exit code $code)"; return 1; }
+          }
+          scan website http://127.0.0.1:8080/ & website=$!
+          scan extension http://127.0.0.1:8081/options.html & extension=$!
+          failed=0
+          wait "$website" || failed=1
+          wait "$extension" || failed=1
+          exit "$failed"
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: zap-${{ matrix.target }}
+          name: zap-report
           path: zap-report/
           retention-days: 30
           if-no-files-found: ignore
