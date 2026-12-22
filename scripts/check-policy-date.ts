@@ -1,5 +1,5 @@
 // Policy date check (REQ-POLICY-004): a pull request that changes PRIVACY*.md must also move its
-// "Last updated" date forward. CI runs it on pull requests (the `policy-date` job).
+// "Last updated" date forward. CI runs it on pull requests (the `static` job).
 //   node scripts/check-policy-date.ts <base> <head>
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

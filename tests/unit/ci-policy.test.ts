@@ -20,6 +20,7 @@ type Job = {
 type Workflow = {
   on?: { schedule?: { cron: string }[] };
   permissions?: unknown;
+  concurrency?: { group: string; 'cancel-in-progress': unknown };
   jobs: Record<string, Job>;
 };
 
@@ -96,6 +97,20 @@ describe('REQ-SEC-009 GitHub Actions are pinned and least-privilege', () => {
     expect([...(security.jobs['security-ok']?.needs ?? [])].sort()).toEqual(others.sort());
   });
 
+  // The release guard needs `ci-ok` on the exact commit, so runs on main must never cancel each other.
+  it.each(['ci', 'security'])('cancels %s runs of a pull request only', (name) => {
+    const { concurrency } = load<Workflow>(`.github/workflows/${name}.yml`);
+    expect(concurrency?.group).toContain("== 'pull_request' && github.ref || github.run_id }}");
+    expect(concurrency?.['cancel-in-progress']).toContain("github.event_name == 'pull_request'");
+  });
+
+  it('checks the audit, the commit messages and the policy date in the static job', () => {
+    const steps = load<Workflow>('.github/workflows/ci.yml').jobs.static?.steps ?? [];
+    const script = steps.map((step) => step.run ?? '').join('\n');
+    for (const command of ['pnpm audit --prod', 'commitlint --from', 'check-policy-date.ts'])
+      expect(script).toContain(command);
+  });
+
   it('runs browsers in the Playwright image that matches @playwright/test', () => {
     const images = jobs.flatMap(({ job }) => (job.container ? [job.container.image] : []));
     expect(images.length).toBeGreaterThan(0);
@@ -144,7 +159,7 @@ describe('REQ-SEC-008 the nightly run warns before the Edge API key expires', ()
   });
 });
 
-describe('REQ-NFR-004 mutation testing guards core every night', () => {
+describe('REQ-NFR-004 mutation testing guards core every week', () => {
   it('runs `pnpm mutation` on a schedule and keeps the HTML report', () => {
     const nightly = load<Workflow>('.github/workflows/nightly.yml');
     expect(nightly.on?.schedule?.length).toBeGreaterThan(0);

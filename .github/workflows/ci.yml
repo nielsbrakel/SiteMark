@@ -8,17 +8,24 @@ on:
 # Every job declares its own minimal permissions (REQ-SEC-009, D-238).
 permissions: {}
 
+# A new push replaces the running checks of its pull request. Every run on main has its own group: a shared
+# one cancels the runs that wait, and release.yml needs a green `ci-ok` on the commit it releases.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   static:
-    name: static (types, lint, format, dead code, task progress)
+    name: static (types, lint, format, dead code, task progress, audit, commits)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+    outputs:
+      rounds: ${{ steps.rounds.outputs.found }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,6 +34,32 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: pnpm check:static
+      # The short checks share this job, because each job of its own costs more in setup than in work.
+      # They run even when an earlier one failed, so one run reports everything.
+      # Development-only advisories are reported by the nightly audit, so they never block a pull request.
+      - name: Audit the production dependencies
+        if: ${{ !cancelled() }}
+        run: pnpm audit --prod --audit-level=high
+      - name: Lint every commit message in the pull request
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          pnpm exec commitlint --from "$BASE" --to "$HEAD" --verbose
+          # commitlint ignores fixup!/squash! commits, but rebase-merge would put them on main.
+          if git log --format=%s "$BASE..$HEAD" | grep -E '^(fixup|squash|amend)! '; then
+            echo "::error::Squash the fixup commits first: git rebase -i --autosquash $BASE"
+            exit 1
+          fi
+      # A changed PRIVACY*.md needs a new date (REQ-POLICY-004).
+      - name: Check the Last updated line of every changed policy file
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: node scripts/check-policy-date.ts "$BASE" "$HEAD"
+      # verify-tdd only has work when a commit header is part of a round (scripts/verify-tdd/rounds.ts).
+      - name: Look for red or green commits
+        id: rounds
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          rounds=$(git log --format=%s "$BASE..$HEAD" | grep -cE '^(test|feat|fix)\(' || true)
+          echo "found=$([ "$rounds" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   check:
     name: check (unit/dom/browser tests + coverage)
@@ -59,39 +92,31 @@ jobs:
           if-no-files-found: ignore
 
   build:
-    name: build (${{ matrix.browser }})
+    name: build (Chrome, Edge, Firefox, Safari)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chrome, edge, firefox, safari]
-    env:
-      BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm wxt zip -b "$BROWSER"
+      - name: Build the zip of every target
+        run: for browser in chrome edge firefox safari; do pnpm wxt zip -b "$browser"; done
       - name: Build assertions (manifest, output scan, size budget)
         run: pnpm exec vitest run --project build
-        env:
-          SITEMARK_TARGETS: ${{ matrix.browser }}
-      - if: matrix.browser == 'firefox'
-        run: pnpm exec web-ext lint --source-dir .output/firefox-mv3 --self-hosted
+      - run: pnpm exec web-ext lint --source-dir .output/firefox-mv3 --self-hosted
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: results-build-${{ matrix.browser }}
+          name: results-build
           path: test-results/
           retention-days: 14
           if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sitemark-${{ matrix.browser }}
+          name: sitemark-zips
           path: .output/*.zip
           # upload-artifact skips dot-directories like .output unless told otherwise.
           include-hidden-files: true
@@ -198,57 +223,10 @@ jobs:
             MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, CC0-1.0, CC-BY-4.0,
             BlueOak-1.0.0, MPL-2.0, MIT-0, PSF-2.0, Python-2.0, Zlib, Unlicense
 
-  commitlint:
-    name: commit messages
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: ./.github/actions/setup
-      - name: Lint every commit in the pull request
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          pnpm exec commitlint --from "$BASE" --to "$HEAD" --verbose
-          # commitlint ignores fixup!/squash! commits, but rebase-merge would put them on main.
-          if git log --format=%s "$BASE..$HEAD" | grep -E '^(fixup|squash|amend)! '; then
-            echo "::error::Squash the fixup commits first: git rebase -i --autosquash $BASE"
-            exit 1
-          fi
-
-  policy-date:
-    name: policy date (a changed PRIVACY*.md has a new Last updated date)
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      # Plain Node is enough: the script has no dependencies (REQ-POLICY-004).
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - name: Check the Last updated line of every changed policy file
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/check-policy-date.ts "$BASE" "$HEAD"
-
   verify-tdd:
     name: verify-tdd (red before green, red fails, green passes)
-    if: github.event_name == 'pull_request'
+    needs: [static]
+    if: needs.static.outputs.rounds == 'true'
     runs-on: ubuntu-24.04
     # It replays every round of the pull request; large PRs need more than half an hour.
     timeout-minutes: 60
@@ -290,20 +268,6 @@ jobs:
           merge-multiple: true
       - run: pnpm progress --strict --coverage --verbose
 
-  audit:
-    name: audit (production dependencies)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      # Development-only advisories are reported by the nightly audit, so they never block a pull request.
-      - run: pnpm audit --prod --audit-level=high
-
   # The only required status check (docs/repo-setup.md). Add every new job to `needs`.
   ci-ok:
     name: ci-ok
@@ -318,10 +282,7 @@ jobs:
         verify-tdd,
         workflow-lint,
         dependency-review,
-        commitlint,
-        policy-date,
         website,
-        audit,
       ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5

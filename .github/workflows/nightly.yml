@@ -2,8 +2,10 @@ name: Nightly
 
 on:
   schedule:
-    # 03:17 UTC every day, off the top of the hour.
-    - cron: '17 3 * * *'
+    # 03:17 UTC every day, off the top of the hour. Sunday has its own entry, because only that run
+    # includes the mutation tests: at about 16 minutes they cost more than all other nightly jobs together.
+    - cron: '17 3 * * 1-6'
+    - cron: '17 3 * * 0'
   workflow_dispatch:
 
 # Every job declares its own minimal permissions (REQ-SEC-009, D-238).
@@ -15,7 +17,8 @@ concurrency:
 
 jobs:
   mutation:
-    name: mutation (Stryker, src/core)
+    name: mutation (Stryker, src/core, weekly)
+    if: github.event.schedule != '17 3 * * 1-6'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:

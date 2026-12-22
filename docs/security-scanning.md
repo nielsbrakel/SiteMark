@@ -10,8 +10,8 @@
 | SAST                     | CodeQL `security-extended` for TypeScript and workflows | `security.yml#codeql`                       | PR, main, weekly  | Yes (`security-ok`) |
 | Workflow lint            | actionlint, zizmor, pinning policy test                 | `ci.yml#workflow-lint`, `ci-policy.test.ts` | PR                | Yes                 |
 | SCA                      | `pnpm audit`, dependency review, Dependabot             | `ci.yml`, `nightly.yml`                     | PR, nightly       | Yes                 |
-| DAST, website            | OWASP ZAP baseline against the built site               | `security.yml#zap (website)`                | PR, main, weekly  | Yes (`security-ok`) |
-| DAST, extension pages    | ZAP baseline against the static popup and options pages | `security.yml#zap (extension)`              | PR, main, weekly  | Yes (`security-ok`) |
+| DAST, website            | OWASP ZAP baseline against the built site               | `security.yml#zap`                          | PR, main, weekly  | Yes (`security-ok`) |
+| DAST, extension pages    | ZAP baseline against the static popup and options pages | `security.yml#zap`                          | PR, main, weekly  | Yes (`security-ok`) |
 | DAST, extension, runtime | A hostile page attacks the loaded extension in Chromium | `tests/e2e/attack-surface.spec.ts`          | PR (`ci.yml#e2e`) | Yes                 |
 | DAST, extension, network | Every e2e test aborts requests to unknown hosts         | `tests/e2e/fixtures.ts` (REQ-PRIV-005)      | PR (`ci.yml#e2e`) | Yes                 |
 | Secrets                  | gitleaks over the full git history                      | `security.yml#gitleaks`                     | PR, main, weekly  | Yes (`security-ok`) |
@@ -35,7 +35,7 @@ between a hostile web page and the running extension, so that is tested in a bro
 `security-ok` (in `security.yml`) needs every other security job and is a required status check
 next to `ci-ok`, so a CodeQL or gitleaks failure, or a FAIL-level ZAP alert, blocks the merge. Scorecard
 lives in its own workflow (`scorecard.yml`, main, weekly and manual) so it never shows on pull requests. ZAP warnings (exit code 2) are reported in
-the `zap-*` artifact but do not fail the job; raise a rule to FAIL in `.zap/rules.tsv` to enforce it.
+the `zap-report` artifact but do not fail the job; raise a rule to FAIL in `.zap/rules.tsv` to enforce it.
 A CodeQL alert fails its job only through the Security tab ruleset ("Require code scanning results"),
 so turn that on as well (docs/repo-setup.md).
 
