@@ -17,7 +17,7 @@ Most problems have a short list of causes. Start with the popup: open it on the 
 
 ## An element mark is missing
 
-The popup lists element marks as found or not found. When the page was rebuilt, press **Re-pick** and choose the element again. A toolbar badge with an exclamation mark means something on this tab could not be shown completely.
+The popup lists element marks as found or not found. When the page was rebuilt, press **Re-pick** and choose the element again. An amber exclamation mark on the SiteMark button in the toolbar means something on this tab could not be shown completely.
 
 ## Marks show where they shouldn't
 

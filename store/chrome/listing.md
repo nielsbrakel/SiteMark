@@ -84,7 +84,7 @@ Website, help en privacyverklaring: https://nielsbrakel.github.io/SiteMark/nl/
 
 ## Permission justifications
 
-Matching [PRIVACY.md](../PRIVACY.md#permissions-and-why-sitemark-needs-them).
+Matching [PRIVACY.md](../../PRIVACY.md#permissions-and-why-sitemark-needs-them).
 
 | Permission                       | Justification                                                                                                                                                                                                    |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -167,7 +167,7 @@ and a secondary "Pick element".
 every visit", with **Allow**.
 **D. Can't run here:** "SiteMark can't run on this page", with actions disabled.
 **E. Read-only / corrupt data:** a danger card linking to settings.
-**Toolbar badge:** "!" in `--sm-warning` on a tab with a render problem (D-219).
+**Toolbar sticker:** an amber "!" sticker on the toolbar icon of a tab with a render problem (D-219, D-303).
 
 ### 5.2 Options page (full tab, max 960 px, reflows at 320 px)
 

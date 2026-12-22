@@ -204,7 +204,7 @@ when a requirement has no task, or when a finished task has an uncovered require
 | REQ-DATA-004 | M   | **Import:** a file ≤ 1 MB is validated with strict schemas (unknown keys rejected, limits enforced) and migrated if it's older. A preview shows _N updated, M new, K new origins_, with regex patterns highlighted. **Merge** updates or adds groups by ID and keeps the local settings (D-218). **Replace** requires confirmation. An invalid file shows readable errors and changes nothing. |
 | REQ-DATA-005 | M   | After an import, all new origins are requested in **one** permission prompt.                                                                                                                                                                                                                                                                                                                   |
 | REQ-DATA-006 | C   | Export a single site group.                                                                                                                                                                                                                                                                                                                                                                    |
-| REQ-DATA-007 | M   | **Data from a newer version** (after a downgrade, or on an older build): the app opens **read-only**, with a banner and a toolbar badge. Every write is refused, so the data is never destroyed.                                                                                                                                                                                               |
+| REQ-DATA-007 | M   | **Data from a newer version** (after a downgrade, or on an older build): the app opens **read-only**, with a banner and the attention sticker on the toolbar icon. Every write is refused, so the data is never destroyed.                                                                                                                                                                     |
 
 ### 5.8 Popup — `POP`
 
@@ -236,10 +236,10 @@ when a requirement has no task, or when a finished task has an uncovered require
 
 ### 5.10 Commands — `CMD`
 
-| ID          | P   | Requirement                                                                                                                                                                                                                                                           |
-| ----------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| REQ-CMD-001 | M   | `start-picker`, suggested key `Alt+Shift+M`, remappable where the browser allows. UI hints show the live key binding. On pages where it can't run, the shortcut briefly shows a "✕" badge. Where `onCommand.tab` is missing, the active tab is looked up another way. |
-| REQ-CMD-002 | M   | `toggle-hide` (D-208): no default key. Toggles REQ-RND-008 on the active tab.                                                                                                                                                                                         |
+| ID          | P   | Requirement                                                                                                                                                                                                                                                             |
+| ----------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| REQ-CMD-001 | M   | `start-picker`, suggested key `Alt+Shift+M`, remappable where the browser allows. UI hints show the live key binding. On pages where it can't run, the shortcut briefly shows a "✕" sticker. Where `onCommand.tab` is missing, the active tab is looked up another way. |
+| REQ-CMD-002 | M   | `toggle-hide` (D-208): no default key. Toggles REQ-RND-008 on the active tab.                                                                                                                                                                                           |
 
 ### 5.11 Theme — `THEME`
 
