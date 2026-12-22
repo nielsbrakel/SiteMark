@@ -17,6 +17,9 @@ export default {
     // Generated data, not logic.
     '!src/core/url/public-suffixes.ts',
   ],
+  // Stryker reads tsconfig.json with an API that TypeScript 7 removed. The `core` tests need nothing from that
+  // file, so point it at one that doesn't exist and it skips the step.
+  tsconfigFile: 'none',
   thresholds: { high: 80, low: 60, break: 60 },
   // Reuses earlier results for unchanged code and tests; git-ignored, like the reports.
   incremental: true,
