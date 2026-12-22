@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { browser } from 'wxt/browser';
 import { unusedOrigins } from '@/app/use-cases/unused-origins';
 import { t, tp } from '@/lib/i18n/browser-source';
-import { sendToBackground } from '@/platform/send-message';
+import { checkedStateSource } from '../checked-state-source';
 import { type Notify, UNDO_MS } from '../notify';
 
 /** Offers to revoke the granted origins nothing uses any more, if there are any (REQ-PRIV-004). */
@@ -10,7 +10,7 @@ export type OfferRevoke = () => void;
 
 async function offer(notify: Notify): Promise<void> {
   // The background's state, not the page's: the page may not have seen the removal yet.
-  const reply = await sendToBackground('getState');
+  const reply = await checkedStateSource.getState();
   if (!reply.ok || reply.value.mode === 'readOnly') return;
   const { origins: granted = [] } = await browser.permissions.getAll();
   const unused = unusedOrigins(reply.value.state, granted);
