@@ -106,12 +106,7 @@ type RemoveExclude = {
 };
 
 export type PatternCommand =
-  | AddPattern
-  | UpdatePattern
-  | RemovePattern
-  | AddExclude
-  | UpdateExclude
-  | RemoveExclude;
+  AddPattern | UpdatePattern | RemovePattern | AddExclude | UpdateExclude | RemoveExclude;
 
 /** Adds a mark at the end of a site group's list; the background gives it an ID. */
 type AddMark = {

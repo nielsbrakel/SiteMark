@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { type OriginPattern, parseOriginPattern } from '../url/origin';
 import { normalizeWildcard, type ParsedWildcard } from '../url/parse';
 import { regexSteps, validateRegex } from '../url/regex-safety';

@@ -1,5 +1,6 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { assertProperty } from '../testing/property';
 import { isOriginPattern, originMatches, parseOriginPattern, toOriginPattern } from './origin';
 import { type ParsedWildcard, parseWildcard } from './parse';
 import { parseUrl, type UrlParts } from './url-parts';
@@ -15,18 +16,6 @@ function url(text: string): UrlParts {
   const parts = parseUrl(text);
   expect(parts, text).not.toBeUndefined();
   return parts as UrlParts;
-}
-
-/** Runs a property and rethrows the failing test's own error, so it reads like any other failure. */
-function assertProperty<T>(property: fc.IProperty<T>): void {
-  const details = fc.check(property, { numRuns: 500 });
-  if (!details.failed) return;
-  const error = details.errorInstance;
-  if (error instanceof Error) {
-    error.message += `\nCounterexample: ${fc.stringify(details.counterexample)}`;
-    throw error;
-  }
-  expect.fail(`Property failed: ${fc.stringify(details.counterexample)}`);
 }
 
 describe('REQ-URL-005 origin derivation', () => {
@@ -120,9 +109,9 @@ function urlOf(s: Scenario): string {
 }
 
 describe('REQ-URL-005 property: a pattern match implies an origin match', () => {
-  it('holds for generated patterns and nearby URLs', () => {
+  it('holds for generated patterns and nearby URLs', async () => {
     let matched = 0;
-    assertProperty(
+    await assertProperty(
       fc.property(scenario, (s) => {
         const pattern = parseWildcard(patternOf(s));
         const parts = parseUrl(urlOf(s));
@@ -131,12 +120,13 @@ describe('REQ-URL-005 property: a pattern match implies an origin match', () => 
         matched++;
         expect(originMatches(toOriginPattern(pattern.value), parts)).toBe(true);
       }),
+      500,
     );
     expect(matched).toBeGreaterThan(50);
   });
 
-  it('always yields a valid, canonical origin pattern', () => {
-    assertProperty(
+  it('always yields a valid, canonical origin pattern', async () => {
+    await assertProperty(
       fc.property(scenario, (s) => {
         const pattern = parseWildcard(patternOf(s));
         fc.pre(pattern.ok);

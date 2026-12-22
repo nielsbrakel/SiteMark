@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { EntityId, PatternId, SiteGroupId } from '../ids';
 import type { SiteGroup, SiteMarkState, UrlPattern } from '../model/schema';
 import { anId, userText } from './field-arbitraries';

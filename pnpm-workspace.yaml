@@ -25,6 +25,12 @@ overrides:
   # magicast (via @vitest/coverage-v8) pulls source-map-js 1.x: GHSA-68fv-2mgg-jv7q is fixed in 1.2.2.
   source-map-js: ^1.2.2
   typed-rest-client>qs: ^6.16.0
+  # cheerio-select/css-select (via addons-linter, web-ext) pull css-what 6.x: GHSA for css-what < 8.1.0.
+  css-what: ^8.1.0
+  # @stryker-mutator/core and multimatch (via web-ext) pull minimatch 10.x: fixed in 11.0.8.
+  # cheerio (via addons-linter) pulls parse5 7.x: GHSA-wp8c-jm64-5g84 is fixed in 8.1.1.
+  parse5: ^8.1.1
+  minimatch@^10: ^11.0.8
 
 # pnpm supply-chain policy (REQ-SEC-009, D-238).
 
