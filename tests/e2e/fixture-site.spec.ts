@@ -48,10 +48,10 @@ test('the dialog opens modally and the popover toggles', async ({ page }) => {
 
 test('the stage enters fullscreen', async ({ page }) => {
   await page.goto(fixtureUrl('prod', 'fullscreen.html'));
-  // The welcome tab opened on install may be the active tab; fullscreen needs a focused page.
-  await page.bringToFront();
-  // A click without a focused window is silently refused, so click again until it takes.
+  // Fullscreen needs a focused page, and the welcome tab opened on install can take the focus at any
+  // moment: a click without it is silently refused, so come back to the front and click again.
   await expect(async () => {
+    await page.bringToFront();
     await page.getByRole('button', { name: 'Enter fullscreen' }).click();
     // Entering is asynchronous, and once it is on the stage covers the button, so wait instead of clicking again.
     await expect
