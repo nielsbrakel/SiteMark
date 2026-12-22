@@ -1,8 +1,9 @@
-import type { BrowserContext, Page, Worker } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { sendFromPage } from './background';
 import { expect, test } from './fixtures';
 import { E2E_PORT, fixtureUrl } from './hosts';
 import { centerOf, waitForPanel, waitForPicker } from './picker';
+import { tabIdOf } from './popup-page';
 
 // Re-pick (REQ-PICK-007, D-269): the popup offers it for a mark whose element isn't found; the
 // background injects the picker and tells it which mark it replaces.
@@ -20,16 +21,6 @@ async function extensionPage(context: BrowserContext, extensionId: string): Prom
 async function groups(page: Page): Promise<Group[]> {
   const reply = (await sendFromPage(page, { type: 'getState' })) as Reply<{ siteGroups: Group[] }>;
   return reply.value.siteGroups;
-}
-
-/** The ID of the tab showing `url` (visible to the background: the fixture host is granted). */
-function tabIdOf(worker: Worker, url: string): Promise<number> {
-  return worker.evaluate(async (target) => {
-    type TabsApi = { tabs: { query(info: object): Promise<{ id?: number; url?: string }[]> } };
-    const { chrome } = globalThis as unknown as { chrome: TabsApi };
-    const tabs = await chrome.tabs.query({});
-    return tabs.find((tab) => tab.url === target)?.id ?? -1;
-  }, url);
 }
 
 /** "Mark this site" on the fixture tab, plus an element mark whose target is gone. */
