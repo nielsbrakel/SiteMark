@@ -46,6 +46,8 @@ export type Panel = {
   readonly element: HTMLElement;
   /** After a save on a site that isn't granted: "Shown on this tab only" + Allow (REQ-PICK-006). */
   showNotGranted(): void;
+  /** Why the last save failed, above the buttons; an empty text clears it. */
+  showError(text: string): void;
   dispose(): void;
 };
 
@@ -157,7 +159,7 @@ export function createPanel(parent: HTMLElement, deps: PanelDeps): Panel {
   const chips = effectChips(labels, () => update());
   const color = colorField(labels);
   const actions = panelActions(labels);
-  element.append(selector.row, group.row, chips.row, color.row, actions.row);
+  element.append(selector.row, group.row, chips.row, color.row, actions.error, actions.row);
   if (deps.repickMarkId) {
     enterRepickMode(element, [group.row, chips.row, color.row, actions.more], labels.repickTitle);
   }
@@ -187,5 +189,5 @@ export function createPanel(parent: HTMLElement, deps: PanelDeps): Panel {
   parent.append(element);
   selector.input.focus({ preventScroll: true });
   const showNotGranted = () => showNotice(element, deps, guard);
-  return { element, showNotGranted, dispose: () => element.remove() };
+  return { element, showNotGranted, showError: actions.showError, dispose: () => element.remove() };
 }

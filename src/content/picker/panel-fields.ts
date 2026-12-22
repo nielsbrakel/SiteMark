@@ -203,7 +203,12 @@ export function panelActions(labels: PanelLabels) {
   const cancel = button(labels.cancel, 'sm-panel__button');
   const save = button(labels.save, 'sm-panel__button sm-panel__button--primary');
   row.append(more, cancel, save);
-  return { row, more, cancel, save };
+  const error = el('p', 'sm-panel__notice');
+  error.setAttribute('role', 'alert');
+  const showError = (text: string) => {
+    error.textContent = text;
+  };
+  return { row, more, cancel, save, error, showError };
 }
 
 /** "Shown on this tab only…" with Allow and Close (REQ-PICK-006). */

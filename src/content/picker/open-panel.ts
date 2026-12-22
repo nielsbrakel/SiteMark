@@ -1,5 +1,7 @@
+import { browser } from 'wxt/browser';
 import type { SavedPick, SavePick } from '../../app/protocol';
 import type { PickerAnswer } from '../../app/use-cases/picker-context';
+import { errorMessageKey } from '../../core/errors';
 import type { MarkId } from '../../core/ids';
 import { sendToBackground } from '../../platform/send-message';
 import { createPanel, type Panel } from './panel';
@@ -9,7 +11,7 @@ import { generateSelector } from './selector';
 
 // From a selection to the saved mark (REQ-PICK-005): the panel gets its choices from the
 // background (pickerContext) and hands a savePick intent back. The pick ends once the background
-// accepted it (if it didn't, the panel stays open), after the not-granted notice where needed.
+// accepted it (if it didn't, the panel stays open and says why), after the not-granted notice where needed.
 
 /** Without an answer the panel still works: a new site group, the system theme, no notice. */
 const NO_CONTEXT: PickerAnswer = { groups: [], theme: 'system', isGranted: true };
@@ -23,23 +25,31 @@ function countMatches(selector: string): number | undefined {
   }
 }
 
-async function save(pick: SavePick): Promise<SavedPick | undefined> {
-  const reply = await sendToBackground('savePick', pick);
-  return reply.ok && reply.value.ok ? reply.value.value : undefined;
-}
-
 type Flow = { readonly session: PickerSession; readonly context: PickerAnswer; panel?: Panel };
+
+/** Saves the pick, or shows in the panel why it wasn't saved. */
+async function save(pick: SavePick, flow: Flow): Promise<SavedPick | undefined> {
+  const reply = await sendToBackground('savePick', pick);
+  if (reply.ok && reply.value.ok) {
+    flow.panel?.showError('');
+    return reply.value.value;
+  }
+  const key =
+    reply.ok && !reply.value.ok ? errorMessageKey(reply.value.error) : 'optionsSendFailed';
+  flow.panel?.showError(browser.i18n.getMessage(key));
+  return undefined;
+}
 
 /** Save: done, or on a site that isn't granted, the "this tab only" notice first (REQ-PICK-006). */
 async function saveAndFinish(pick: SavePick, flow: Flow): Promise<void> {
-  if (!(await save(pick))) return;
+  if (!(await save(pick, flow))) return;
   if (flow.context.isGranted || !flow.panel) flow.session.dispatch({ type: 'save' });
   else flow.panel.showNotGranted();
 }
 
 /** "More options…": save, then open the options page at the new mark (REQ-PICK-005). */
 async function saveAndOpen(pick: SavePick, flow: Flow): Promise<void> {
-  const saved = await save(pick);
+  const saved = await save(pick, flow);
   if (!saved) return;
   flow.session.dispatch({ type: 'save' });
   const route = `/groups/${saved.siteGroupId}/marks/${saved.markId}`;
