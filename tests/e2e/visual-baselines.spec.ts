@@ -133,8 +133,8 @@ test.describe('the popup and the options page', () => {
       extensionId,
     }) => {
       const page = await context.newPage();
-      await page.emulateMedia(media);
       await page.goto(`chrome-extension://${extensionId}/options.html#/groups/${groupId}`);
+      await page.emulateMedia(media);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page).toHaveScreenshot(`options-group-${name}.png`, {
         ...snapshot,
