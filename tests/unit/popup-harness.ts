@@ -11,6 +11,7 @@ import { ok, type Result } from '../../src/core/result';
 import { aState } from '../../src/core/testing/builders';
 import { createFakeCommands } from '../fakes/commands';
 import { fakes } from '../fakes/install';
+import { stateAnswer } from './state-answer';
 
 // A fake background and a fake current tab for the popup's component tests (T-115…T-121). The
 // popup only talks to the background through runtime messages and reads pushed states from
@@ -21,7 +22,7 @@ type Received = { readonly type: string; readonly data?: unknown };
 
 export type FakeBackground = {
   readonly received: Received[];
-  /** What getState answers. */
+  /** The state getState answers with. */
   state: SiteMarkState;
   /** What getTabStatus answers. */
   tabStatus: TabStatusAnswer;
@@ -62,7 +63,7 @@ export function fakeBackground(overrides: Partial<FakeBackground> = {}): FakeBac
   const answer = ({ type, data }: Received): unknown => {
     switch (type) {
       case 'getState':
-        return background.state;
+        return stateAnswer(background.state);
       case 'getTabStatus':
         return background.tabStatus;
       case 'startPicker':
@@ -84,7 +85,7 @@ export function fakeBackground(overrides: Partial<FakeBackground> = {}): FakeBac
   fakeBrowser.runtime.onMessage.addListener((message: Received, _sender, sendResponse) => {
     background.received.push(message);
     background.promptsBefore.push(fakes().permissions.requests.length);
-    sendResponse(ok(answer(message)));
+    void Promise.resolve(answer(message)).then((value) => sendResponse(ok(value)));
     return true;
   });
   return background;

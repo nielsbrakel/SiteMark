@@ -83,9 +83,33 @@ describe('REQ-PRIV-003 every background start syncs the registration (D-231)', (
     const first = setup();
     await first.app.handlers.command({ type: 'createSiteGroup', name: 'Staging' });
     const second = createBackgroundApp(first.ports);
-    const state = await second.handlers.getState(undefined);
-    expect(state.siteGroups.map((group) => group.name)).toEqual([prod.name, 'Staging']);
+    const answer = await second.handlers.getState(undefined);
+    const groups = answer.mode === 'readOnly' ? [] : answer.state.siteGroups;
+    expect(groups.map((group) => group.name)).toEqual([prod.name, 'Staging']);
   });
+
+  it.each([
+    [
+      'readOnly',
+      { mode: 'readOnly', state: emptyState(), schemaVersion: 2 },
+      { mode: 'readOnly', schemaVersion: 2 },
+    ],
+    [
+      'recovered',
+      {
+        mode: 'recovered',
+        state: emptyState(),
+        backup: { slot: 0, savedAt: 1, raw: 'unreadable' },
+      },
+      { mode: 'recovered', state: emptyState() },
+    ],
+  ] as const)(
+    'tells the pages that the data is %s (REQ-DATA-001, REQ-DATA-007)',
+    async (_mode, loaded, answer) => {
+      const { app } = setup({ loaded });
+      expect(await app.handlers.getState(undefined)).toEqual(answer);
+    },
+  );
 
   it('marks every open tab "attention" on start while the data is read-only (REQ-DATA-007)', async () => {
     const { app, ports } = setup({

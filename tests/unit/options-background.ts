@@ -9,6 +9,7 @@ import type { ErrorCode } from '../../src/core/errors';
 import type { SiteMarkState } from '../../src/core/model/schema';
 import { err, ok } from '../../src/core/result';
 import { fixedIdGen } from '../../src/core/testing/test-doubles';
+import { stateAnswer } from './state-answer';
 
 // A stand-in for the background in options page tests (T-123…): it answers getState, applies each
 // command with the real reducers and previews and applies imports with the real core functions,
@@ -82,7 +83,7 @@ export function optionsBackground(initial: SiteMarkState): OptionsBackground {
   }
 
   async function answer(message: Envelope) {
-    if (message.type === 'getState') return ok(state);
+    if (message.type === 'getState') return ok(await stateAnswer(state));
     if (message.type === 'command') return apply(message.data);
     if (message.type === 'importPreview') return previewFile(message.data as ImportMessage);
     if (message.type === 'importApply') return applyFile(message.data as ImportMessage);

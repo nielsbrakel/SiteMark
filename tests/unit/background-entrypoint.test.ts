@@ -63,7 +63,10 @@ describe('REQ-PRIV-003 REQ-SEC-003 the background registers every listener synch
   it('answers extension pages through the wired handlers', async () => {
     await fakeBrowser.storage.local.set({ 'sitemark:state': state });
     background.main();
-    expect(await deliver({ type: 'getState' })).toEqual({ ok: true, value: state });
+    expect(await deliver({ type: 'getState' })).toEqual({
+      ok: true,
+      value: { mode: 'normal', state },
+    });
   });
 
   it('opens the welcome tab on install (REQ-OPT-001)', async () => {
