@@ -53,6 +53,8 @@ export function DropZone({
         accept={accept}
         onChange={(event) => {
           const file = event.target.files?.[0];
+          // Choosing the same file again (after fixing it) only counts as a change on an empty input.
+          event.target.value = '';
           if (file) onFile(file);
         }}
       />
