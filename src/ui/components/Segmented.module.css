@@ -103,6 +103,7 @@
     background: Highlight;
     box-shadow: none;
     color: HighlightText;
+    forced-color-adjust: none;
   }
 
   .segment[aria-checked='true']::after {
@@ -110,7 +111,7 @@
   }
 
   .segment[aria-checked='true'] svg {
-    color: HighlightText;
+    color: inherit;
   }
 
   .segment:disabled {

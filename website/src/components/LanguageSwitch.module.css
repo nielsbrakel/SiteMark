@@ -63,6 +63,7 @@
     background: Highlight;
     box-shadow: none;
     color: HighlightText;
+    forced-color-adjust: none;
   }
 
   .link[aria-current='page']::after {

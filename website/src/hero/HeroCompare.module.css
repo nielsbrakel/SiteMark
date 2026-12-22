@@ -110,4 +110,8 @@
   .handle {
     background: CanvasText;
   }
+
+  .arrows {
+    stroke: CanvasText;
+  }
 }

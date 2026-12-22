@@ -70,10 +70,12 @@
     border-color: ButtonText;
   }
 
-  .button:active {
+  .button:active,
+  .button[data-variant='quiet']:active {
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;
+    forced-color-adjust: none;
   }
 
   .button:disabled {
