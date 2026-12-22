@@ -1,43 +1,27 @@
-import type { MessagingError } from '../../app/protocol';
-import { migrate } from '../../core/data/migrate';
-import { parseState, type SiteMarkState } from '../../core/model/schema';
-import { assertNever, type Result } from '../../core/result';
-
-/**
- * Why there is no state to show: the background didn't answer (`MessagingError`), its reply isn't a
- * valid state (`stateInvalid`), or the stored data can't be read (`stateUnreadable`).
- */
-type StateViewError = MessagingError | 'stateInvalid' | 'stateUnreadable';
+import type { StateAnswer } from '../../app/protocol';
+import type { SiteMarkState } from '../../core/model/schema';
+import type { Result } from '../../core/result';
+import type { StateError } from './state-source';
 
 export type SiteMarkStateView =
   | { readonly status: 'loading' }
-  | { readonly status: 'ready'; readonly state: SiteMarkState }
+  | {
+      readonly status: 'ready';
+      readonly state: SiteMarkState;
+      /** The stored data can't be read, so `state` holds the defaults (REQ-DATA-001, D-264). */
+      readonly isRecovered: boolean;
+    }
   /** Written by a newer SiteMark: nothing can be shown or changed (REQ-DATA-007). */
   | { readonly status: 'readOnly'; readonly schemaVersion: number }
-  | { readonly status: 'error'; readonly error: StateViewError };
+  | { readonly status: 'error'; readonly error: StateError };
 
-/** The view of a raw stored value, through the same migration as the background (D-224). */
-export function viewOfStored(raw: unknown): SiteMarkStateView {
-  const migrated = migrate(raw);
-  if (migrated.ok) return { status: 'ready', state: migrated.value.state };
-  const failure = migrated.error;
-  switch (failure.code) {
-    case 'stateReadOnly':
-      return { status: 'readOnly', schemaVersion: failure.schemaVersion };
-    case 'stateUnreadable':
-      return { status: 'error', error: 'stateUnreadable' };
-    default:
-      return assertNever(failure);
-  }
-}
-
-/** The view of a `getState` reply, re-validated: replies are data, not trusted types. */
-export function viewOfReply(reply: Result<SiteMarkState, MessagingError>): SiteMarkStateView {
+/** The view of a `getState` reply. The background validated the state (D-305). */
+export function viewOfReply(reply: Result<StateAnswer, StateError>): SiteMarkStateView {
   if (!reply.ok) return { status: 'error', error: reply.error };
-  const parsed = parseState(reply.value);
-  return parsed.ok
-    ? { status: 'ready', state: parsed.value }
-    : { status: 'error', error: 'stateInvalid' };
+  const answer = reply.value;
+  return answer.mode === 'readOnly'
+    ? { status: 'readOnly', schemaVersion: answer.schemaVersion }
+    : { status: 'ready', state: answer.state, isRecovered: answer.mode === 'recovered' };
 }
 
 /** Keeps the newer of two states when both are ready, so a late, older answer can't win. */
@@ -45,6 +29,8 @@ export function newerView(current: SiteMarkStateView, next: SiteMarkStateView): 
   const isOlder =
     current.status === 'ready' &&
     next.status === 'ready' &&
+    // Recovered defaults start at revision 0 again.
+    !next.isRecovered &&
     next.state.revision < current.state.revision;
   return isOlder ? current : next;
 }

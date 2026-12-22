@@ -11,9 +11,9 @@ export type OfferRevoke = () => void;
 async function offer(notify: Notify): Promise<void> {
   // The background's state, not the page's: the page may not have seen the removal yet.
   const reply = await sendToBackground('getState');
-  if (!reply.ok) return;
+  if (!reply.ok || reply.value.mode === 'readOnly') return;
   const { origins: granted = [] } = await browser.permissions.getAll();
-  const unused = unusedOrigins(reply.value, granted);
+  const unused = unusedOrigins(reply.value.state, granted);
   if (unused.length === 0) return;
   notify({
     text: tp('optionsUnusedOrigins', unused.length),

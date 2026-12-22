@@ -11,7 +11,7 @@ type StoredGroup = {
   name: string;
   marks: { target: { kind: string; selector?: string }; effects: Record<string, unknown> }[];
 };
-type Stored = { ok: true; value: { siteGroups: StoredGroup[] } };
+type Stored = { ok: true; value: { state: { siteGroups: StoredGroup[] } } };
 
 /** The stored state, read through getState from an extension page. */
 async function storedGroups(context: BrowserContext, extensionId: string): Promise<StoredGroup[]> {
@@ -19,7 +19,7 @@ async function storedGroups(context: BrowserContext, extensionId: string): Promi
   await page.goto(`chrome-extension://${extensionId}/popup.html`);
   const reply = (await sendFromPage(page, { type: 'getState' })) as Stored;
   await page.close();
-  return reply.value.siteGroups;
+  return reply.value.state.siteGroups;
 }
 
 /** Clicks the element with a real (trusted) mouse click through the glass pane. */

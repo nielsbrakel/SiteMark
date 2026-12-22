@@ -6,7 +6,6 @@ import { HelpLink } from '@/ui/HelpLink';
 import { useCurrentTab } from '@/ui/hooks/use-current-tab';
 import { useSiteMarkState } from '@/ui/hooks/use-site-mark-state';
 import { useTheme } from '@/ui/hooks/use-theme';
-import { useUnreadable } from '@/ui/hooks/use-unreadable';
 import { SiteLinks } from '@/ui/SiteLinks';
 import styles from './App.module.css';
 import { PopupBody } from './PopupBody';
@@ -20,7 +19,6 @@ export type PopupAppProps = {
 export function PopupApp({ search }: PopupAppProps): ReactNode {
   const tab = useCurrentTab(search);
   const view = useSiteMarkState();
-  const isUnreadable = useUnreadable();
   useTheme(view.status === 'ready' ? view.state.settings.theme : undefined);
   return (
     <main className={styles.popup}>
@@ -40,7 +38,7 @@ export function PopupApp({ search }: PopupAppProps): ReactNode {
         </div>
       </header>
       <div className={`sm-tape ${styles.sheet}`}>
-        <PopupBody tab={tab} view={view} isUnreadable={isUnreadable} />
+        <PopupBody tab={tab} view={view} />
       </div>
       <footer className={styles.footer}>
         <SiteLinks />

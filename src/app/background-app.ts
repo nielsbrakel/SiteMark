@@ -11,7 +11,13 @@ import type {
   Tabs,
   Unsubscribe,
 } from './ports';
-import type { BackgroundHandlers, ContentHandlers, ContentSender, PageHandlers } from './protocol';
+import type {
+  BackgroundHandlers,
+  ContentHandlers,
+  ContentSender,
+  PageHandlers,
+  StateAnswer,
+} from './protocol';
 import { type GrantDeps, reinjectAfterUpdate, watchPermissions } from './use-cases/grant';
 import { applyImportFile, type ImportDataDeps, previewImportFile } from './use-cases/import-data';
 import { type CommandName, runKeyboardCommand } from './use-cases/keyboard-command';
@@ -92,11 +98,18 @@ function wire(ports: BackgroundPorts): Wired {
   return { ports, grant, queue, data: { stateRepo, permissions, queue, idGen, grant } };
 }
 
+async function answerState(stateRepo: StateRepo): Promise<StateAnswer> {
+  const loaded = await stateRepo.load();
+  return loaded.mode === 'readOnly'
+    ? { mode: 'readOnly', schemaVersion: loaded.schemaVersion }
+    : { mode: loaded.mode, state: loaded.state };
+}
+
 function pageHandlers({ ports, grant, queue, data }: Wired): PageHandlers {
   const { tabs, badge, pickerFiles } = ports;
   return {
     command: (command) => queue.dispatch(command),
-    getState: async () => (await ports.stateRepo.load()).state,
+    getState: () => answerState(ports.stateRepo),
     startPicker: (request) => startPicker({ tabs, badge, pickerFiles }, request),
     toggleHidden: ({ tabId }) => toggleHidden(tabs, tabId),
     getTabStatus: async ({ tabId }) => {

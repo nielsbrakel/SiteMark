@@ -11,8 +11,6 @@ import { SiteStatus } from './SiteStatus';
 export type PopupBodyProps = {
   readonly tab: CurrentTab;
   readonly view: SiteMarkStateView;
-  /** The stored data can't be read and the background works with the defaults (D-264). */
-  readonly isUnreadable: boolean;
 };
 
 type TabBodyProps = { readonly tab: CurrentTab; readonly state: SiteMarkState | undefined };
@@ -26,15 +24,15 @@ function TabBody({ tab, state }: TabBodyProps): ReactNode {
 }
 
 /** What the popup shows below its header: data problems first, then the tab. */
-export function PopupBody({ tab, view, isUnreadable }: PopupBodyProps): ReactNode {
+export function PopupBody({ tab, view }: PopupBodyProps): ReactNode {
   // Read-only data (REQ-DATA-007): nothing can be shown or changed, so only the notice.
   if (view.status === 'readOnly') return <DataNotice problem="readOnly" />;
-  const error = view.status === 'error' ? view.error : undefined;
+  const ready = view.status === 'ready' ? view : undefined;
   return (
     <>
-      {(isUnreadable || error === 'stateUnreadable') && <DataNotice problem="unreadable" />}
-      {error && error !== 'stateUnreadable' && <p role="alert">{t('popupNotResponding')}</p>}
-      <TabBody tab={tab} state={view.status === 'ready' ? view.state : undefined} />
+      {ready?.isRecovered && <DataNotice problem="unreadable" />}
+      {view.status === 'error' && <p role="alert">{t('popupNotResponding')}</p>}
+      <TabBody tab={tab} state={ready?.state} />
     </>
   );
 }

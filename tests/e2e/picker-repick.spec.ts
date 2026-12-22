@@ -19,8 +19,10 @@ async function extensionPage(context: BrowserContext, extensionId: string): Prom
 }
 
 async function groups(page: Page): Promise<Group[]> {
-  const reply = (await sendFromPage(page, { type: 'getState' })) as Reply<{ siteGroups: Group[] }>;
-  return reply.value.siteGroups;
+  const reply = (await sendFromPage(page, { type: 'getState' })) as Reply<{
+    state: { siteGroups: Group[] };
+  }>;
+  return reply.value.state.siteGroups;
 }
 
 /** "Mark this site" on the fixture tab, plus an element mark whose target is gone. */

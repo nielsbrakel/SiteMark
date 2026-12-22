@@ -140,7 +140,7 @@ Types in `app/protocol.ts`; every message travels as `{ type, data }` and the ba
 ```ts
 // extension pages → background (sender must be an extension page)
 command(cmd: Command): Result<{ revision: number; notices: CommandNotice[] }, ErrorCode>;
-getState(): SiteMarkState;                 // read-only view for popup/options
+getState(): StateAnswer;                   // { mode: normal | recovered, state } or { mode: readOnly, schemaVersion }
 startPicker(d: { tabId: number; repickMarkId?: MarkId }): void;
 toggleHidden(d: { tabId: number }): void;
 getTabStatus(d: { tabId: number }): TabStatus | 'not-injected' | 'restricted';

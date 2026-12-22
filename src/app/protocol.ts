@@ -67,11 +67,16 @@ export type ImportSummary = {
 /** Why an import was not applied: the file's problem, or the queue's (e.g. `stateReadOnly`). */
 export type ImportFailure = ImportError | { readonly code: ErrorCode };
 
+/** The state as the background loaded and validated it (`LoadedState` without the backup). */
+export type StateAnswer =
+  | { readonly mode: 'normal' | 'recovered'; readonly state: SiteMarkState }
+  | { readonly mode: 'readOnly'; readonly schemaVersion: number };
+
 /** Extension pages (popup, options, grant) → background. */
 type PageProtocol = {
   command: Message<Command, Result<Committed, ErrorCode>>;
   /** A read-only view for the popup and options page. */
-  getState: Message<undefined, SiteMarkState>;
+  getState: Message<undefined, StateAnswer>;
   /** `injectionFailed`: the picker can't run on this page (REQ-POP-005, REQ-CMD-001). */
   startPicker: Message<
     { readonly tabId: number; readonly repickMarkId?: MarkId },

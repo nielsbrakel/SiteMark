@@ -22,8 +22,10 @@ async function seedGroups(context: BrowserContext, extensionId: string, names: s
 
 /** The state as the background has it now. */
 async function storedState(page: Page): Promise<SiteMarkState> {
-  const reply = (await sendFromPage(page, { type: 'getState' })) as { value: SiteMarkState };
-  return reply.value;
+  const reply = (await sendFromPage(page, { type: 'getState' })) as {
+    value: { state: SiteMarkState };
+  };
+  return reply.value.state;
 }
 
 const siteGroupLinks = (page: Page) =>

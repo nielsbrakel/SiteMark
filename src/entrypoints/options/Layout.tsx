@@ -6,7 +6,6 @@ import { repositoryUrl } from '@/lib/site-links';
 import { GitHubIcon } from '@/ui/components/icons';
 import { Toast } from '@/ui/components/Toast';
 import { Wordmark } from '@/ui/components/Wordmark';
-import { useUnreadable } from '@/ui/hooks/use-unreadable';
 import { SiteLinks } from '@/ui/SiteLinks';
 import { DataPane } from './data/DataPane';
 import { GroupEditor } from './groups/GroupEditor';
@@ -29,6 +28,8 @@ import { WelcomePane } from './WelcomePane';
 
 export type LayoutProps = {
   readonly state: SiteMarkState;
+  /** The stored data can't be read, so `state` holds the defaults (D-264). */
+  readonly isRecovered: boolean;
   readonly route: OptionsRoute | undefined;
 };
 
@@ -70,11 +71,10 @@ function Pane(props: PaneProps): ReactNode {
 }
 
 /** The options page (design.md §5.2): header with page links, site group sidebar, editor pane. */
-export function Layout({ state, route }: LayoutProps): ReactNode {
+export function Layout({ state, isRecovered, route }: LayoutProps): ReactNode {
   const [toast, setToast] = useState<OptionsToast>();
   const offerRevoke = useMemo(() => createOfferRevoke(setToast), []);
   const openNewGroup = useOpenNewGroup(state);
-  const isUnreadable = useUnreadable();
   const group = selectedGroup(route, state.siteGroups);
   const pane = usePaneFocus(group?.id ?? route?.page ?? '');
   useDocumentTitle(route, group);
@@ -108,7 +108,7 @@ export function Layout({ state, route }: LayoutProps): ReactNode {
           notify={setToast}
         />
         <main ref={pane.mainRef} className={styles.main}>
-          {isUnreadable && <UnreadableBanner notify={setToast} />}
+          {isRecovered && <UnreadableBanner notify={setToast} />}
           <RevokeContext value={offerRevoke}>
             <Pane
               route={route}

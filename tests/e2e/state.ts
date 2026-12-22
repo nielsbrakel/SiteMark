@@ -41,9 +41,10 @@ export async function seedSiteGroup(
     if (!reply.ok) throw new Error(`${JSON.stringify(message)} failed: ${JSON.stringify(reply)}`);
     return reply.value;
   };
+  const state = async () => (await send<{ state: SiteMarkState }>({ type: 'getState' })).state;
   const command = (data: Record<string, unknown>) => send({ type: 'command', data });
   await command({ type: 'createSiteGroup', name: seed.name ?? 'Seeded' });
-  const created = (await send<SiteMarkState>({ type: 'getState' })).siteGroups.at(-1);
+  const created = (await state()).siteGroups.at(-1);
   if (!created) throw new Error('The site group was not created');
   const groupId = created.id;
   for (const value of seed.patterns) {
@@ -51,7 +52,7 @@ export async function seedSiteGroup(
   }
   for (const mark of seed.marks) await command({ type: 'addMark', groupId, mark });
   await command({ type: 'setSiteGroupEnabled', id: groupId, enabled: true });
-  const state = await send<SiteMarkState>({ type: 'getState' });
+  const seeded = await state();
   await page.close();
-  return state;
+  return seeded;
 }

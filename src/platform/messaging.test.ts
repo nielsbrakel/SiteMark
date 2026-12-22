@@ -20,7 +20,7 @@ import { listenForMessages } from './messaging';
 
 const responses = {
   command: ok({ revision: 1, notices: [] }),
-  getState: emptyState(),
+  getState: { mode: 'normal' as const, state: emptyState() },
   startPicker: ok(undefined),
   toggleHidden: undefined,
   getTabStatus: status,
