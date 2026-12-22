@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useMemo } from 'react';
+import { type ReactNode, useId, useMemo, useState } from 'react';
 import type { Mark, MarkDraft, SiteGroup } from '@/core/model/schema';
 import { PREVIEW_ADDRESS, previewPlan } from '@/core/options/preview-plan';
 import { t } from '@/lib/i18n/browser-source';
@@ -21,13 +21,21 @@ export type MarkEditorProps = {
 
 /**
  * The mark editor (REQ-OPT-003): target and selector, colors, the effects of the target, and a
- * live preview (REQ-MARK-013). Every change is saved as an updateMark command.
+ * live preview (REQ-MARK-013). Every change is saved as an updateMark command. The command replaces the
+ * whole mark, so a change is shown, and built on by the next one, before the background stored it.
  */
-export function MarkEditor({ group, mark, notify }: MarkEditorProps): ReactNode {
+export function MarkEditor({ group, mark: stored, notify }: MarkEditorProps): ReactNode {
   const headingId = useId();
+  const [unsaved, setUnsaved] = useState<Mark>();
+  const mark = unsaved ?? stored;
   const plan = useMemo(() => previewPlan(group, mark), [group, mark]);
-  const save = (change: Partial<MarkDraft>) =>
-    updateMark(group, mark, { ...draftOf(mark), ...change } as MarkDraft);
+  const save = async (change: Partial<MarkDraft>) => {
+    const next = { ...mark, ...change } as Mark;
+    setUnsaved(next);
+    const refused = await updateMark(group, mark, draftOf(next));
+    setUnsaved((current) => (current === next ? undefined : current));
+    return refused;
+  };
   const saveEffects = async (effects: Mark['effects']) => {
     const refused = await save({ effects });
     if (refused) notify({ text: refused });
@@ -40,7 +48,7 @@ export function MarkEditor({ group, mark, notify }: MarkEditorProps): ReactNode 
           {t('optionsCloseMark')}
         </a>
       </div>
-      <TargetFields group={group} mark={mark} notify={notify} />
+      <TargetFields groupName={group.name} mark={mark} onSave={save} notify={notify} />
       <ColorFields color={mark.color} onSave={(color) => save({ color })} />
       <TextColorField
         color={mark.color}

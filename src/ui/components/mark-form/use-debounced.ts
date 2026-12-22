@@ -12,7 +12,8 @@ export type Debounced = {
 
 /**
  * Debounces `action` for autosave (REQ-OPT-006). A scheduled run calls the latest `action`, so it
- * sees the state of the render after the last change. Unmounting drops a scheduled run.
+ * sees the state of the render after the last change. Unmounting runs it at once, so a change made
+ * just before its editor closes is still saved.
  */
 export function useDebounced(action: () => void, delayMs = AUTOSAVE_MS): Debounced {
   const latest = useRef(action);
@@ -20,19 +21,28 @@ export function useDebounced(action: () => void, delayMs = AUTOSAVE_MS): Debounc
   useLayoutEffect(() => {
     latest.current = action;
   });
-  const cancel = useCallback(() => clearTimeout(timer.current), []);
-  useEffect(() => cancel, [cancel]);
+  const cancel = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+  }, []);
+  const run = useCallback(() => {
+    cancel();
+    latest.current();
+  }, [cancel]);
+  useEffect(
+    () => () => {
+      if (timer.current !== undefined) run();
+    },
+    [run],
+  );
   return useMemo(
     () => ({
       schedule: () => {
         cancel();
-        timer.current = setTimeout(() => latest.current(), delayMs);
+        timer.current = setTimeout(run, delayMs);
       },
-      flush: () => {
-        cancel();
-        latest.current();
-      },
+      flush: run,
     }),
-    [cancel, delayMs],
+    [cancel, run, delayMs],
   );
 }
