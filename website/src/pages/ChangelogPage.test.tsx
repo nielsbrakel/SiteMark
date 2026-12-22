@@ -70,9 +70,9 @@ describe('REQ-PAGE-005 the changelog page renders CHANGELOG.md', () => {
   });
 
   it('has no notice on the English page', () => {
-    render(<Changelog source={CHANGESETS} t={en.t} locale="en" />);
+    const { container } = render(<Changelog source={CHANGESETS} t={en.t} locale="en" />);
     expect(screen.queryByText(/alleen in het Engels/)).toBeNull();
-    expect(document.querySelector('[lang]')).toBeNull();
+    expect(container.querySelector('[lang]')).toBeNull();
   });
 
   it.each([
