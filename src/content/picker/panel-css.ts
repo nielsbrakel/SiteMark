@@ -202,6 +202,9 @@ export const PANEL_CSS = `
   color: var(--sm-warning);
   font-weight: 600;
 }
+.sm-panel__notice:empty {
+  margin: 0;
+}
 .sm-panel__button--link {
   margin-right: auto;
   padding-inline: 0;
