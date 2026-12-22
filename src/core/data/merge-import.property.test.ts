@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { EntityId, IdGen, MarkId, PatternId, SiteGroupId } from '../ids';
 import { parseState, type SiteMarkState } from '../model/schema';
@@ -23,8 +23,8 @@ function merged(local: SiteMarkState, file: ImportData): SiteMarkState {
 }
 
 describe('REQ-DATA-004 property: merge keeps IDs unique', () => {
-  it('yields a valid state in which every ID appears once', () => {
-    assertProperty(
+  it('yields a valid state in which every ID appears once', async () => {
+    await assertProperty(
       fc.property(siteMarkState, incoming, (local, file) => {
         const state = merged(local, file);
         const ids = allIds(state);
@@ -34,8 +34,8 @@ describe('REQ-DATA-004 property: merge keeps IDs unique', () => {
     );
   });
 
-  it('keeps the local settings and revision and every local group, in place', () => {
-    assertProperty(
+  it('keeps the local settings and revision and every local group, in place', async () => {
+    await assertProperty(
       fc.property(siteMarkState, incoming, (local, file) => {
         const state = merged(local, file);
         expect(state.settings).toBe(local.settings);
@@ -47,8 +47,8 @@ describe('REQ-DATA-004 property: merge keeps IDs unique', () => {
     );
   });
 
-  it('adds exactly the file groups whose ID is not a local group', () => {
-    assertProperty(
+  it('adds exactly the file groups whose ID is not a local group', async () => {
+    await assertProperty(
       fc.property(siteMarkState, incoming, (local, file) => {
         const localIds = new Set(local.siteGroups.map((group) => group.id));
         const added = file.siteGroups.filter((group) => !localIds.has(group.id));
@@ -78,8 +78,8 @@ function collidingIdGen(used: readonly EntityId[]): IdGen {
 }
 
 describe('REQ-DATA-004 property: merge keeps IDs unique when the IdGen mints an ID in use', () => {
-  it('mints again until the ID is free', () => {
-    assertProperty(
+  it('mints again until the ID is free', async () => {
+    await assertProperty(
       fc.property(siteMarkState, incoming, (local, file) => {
         const idGen = collidingIdGen([
           ...allIds(local),

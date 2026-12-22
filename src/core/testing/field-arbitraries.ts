@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { EntityId } from '../ids';
 import type { Hex } from '../model/schema';
 import { cleanText } from '../model/text';

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 import { assertProperty } from '../../core/testing/property';
 import { generateSelector } from './selector';
@@ -176,8 +176,8 @@ function build(node: TreeNode): HTMLElement {
 }
 
 describe('REQ-PICK-004 property: every element of a generated tree', () => {
-  it('gets a selector ≤ 300 characters whose first match is that element', () => {
-    assertProperty(
+  it('gets a selector ≤ 300 characters whose first match is that element', async () => {
+    await assertProperty(
       fc.property(tree, fc.nat(), (spec, index) => {
         const root = build(spec);
         mount(root);

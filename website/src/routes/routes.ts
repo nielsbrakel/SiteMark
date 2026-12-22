@@ -4,14 +4,7 @@ import { type HelpTopic, helpTopics } from './help-topics';
 export type WebsiteMilestone = 'W1' | 'W2';
 
 export type PageId =
-  | 'home'
-  | 'help'
-  | 'helpTopic'
-  | 'playground'
-  | 'support'
-  | 'privacy'
-  | 'changelog'
-  | 'agents';
+  'home' | 'help' | 'helpTopic' | 'playground' | 'support' | 'privacy' | 'changelog' | 'agents';
 
 /** One page of the website (docs/website/spec.md §6). Pure data: no components, no URLs. */
 export type Route = {

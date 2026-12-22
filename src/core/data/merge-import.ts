@@ -30,8 +30,7 @@ export type ImportPreview = {
 };
 
 export type MergeError =
-  | Extract<SiteGroupErrorCode, 'siteGroupLimitReached'>
-  | RegexBudgetErrorCode;
+  Extract<SiteGroupErrorCode, 'siteGroupLimitReached'> | RegexBudgetErrorCode;
 
 function regexPatternsOf(group: SiteGroup): ImportedRegex[] {
   return (['patterns', 'excludes'] as const).flatMap((list) =>

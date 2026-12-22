@@ -64,11 +64,7 @@ export type SiteGroupErrorCode =
 type CommandErrorCode = 'commandProducedInvalidState';
 
 export type ErrorCode =
-  | UrlPatternErrorCode
-  | RegexErrorCode
-  | DataErrorCode
-  | SiteGroupErrorCode
-  | CommandErrorCode;
+  UrlPatternErrorCode | RegexErrorCode | DataErrorCode | SiteGroupErrorCode | CommandErrorCode;
 
 /** The i18n key of a code's readable message: `patternEmpty` → `errorPatternEmpty`. */
 export type ErrorMessageKey<C extends ErrorCode = ErrorCode> = `error${Capitalize<C>}`;
