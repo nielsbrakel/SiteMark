@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { Button } from './Button';
 import { Card } from './Card';
+import { DropZone } from './DropZone';
 import { Field } from './Field';
 import { IconButton } from './IconButton';
 import { Segmented } from './Segmented';
@@ -158,5 +159,29 @@ describe('REQ-THEME-002 components take their colors from the tokens', () => {
     const style = getComputedStyle(screen.getByText('Content').parentElement as HTMLElement);
     expect(style.backgroundColor).toBe(tokenColor('--sm-surface'));
     expect(style.borderTopLeftRadius).toBe('3px');
+  });
+});
+
+describe('REQ-DATA-004 a file can be chosen again after it was fixed', () => {
+  it('forgets the chosen file, so choosing the same one is a change again', async () => {
+    const files: string[] = [];
+    render(
+      <Field label="Export file">
+        {(control) => (
+          <DropZone
+            control={control}
+            accept=".json"
+            dropText="Drop"
+            dragText="Let go"
+            hint="or choose"
+            onFile={(file) => files.push(file.name)}
+          />
+        )}
+      </Field>,
+    );
+    const input = screen.getByLabelText<HTMLInputElement>('Export file');
+    await userEvent.upload(input, new File(['{'], 'export.json', { type: 'application/json' }));
+    expect(files).toEqual(['export.json']);
+    expect(input.value).toBe('');
   });
 });
