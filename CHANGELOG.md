@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Quick changes in the mark editor are no longer lost: a slider or color you change just before you close the editor is saved, and two changes right after each other are both kept.
+- When a picked element can't be saved, the panel now says why instead of doing nothing.
+- After you fix an export file that was refused, you can choose the same file again.
+
 ## 1.3.0
 
 - The toolbar icon now carries a small sticker: a green check where a site group is active, a grey dash where its marks are hidden or the group is switched off, and an amber exclamation mark when something can't be drawn fully. It replaces the text badge.
