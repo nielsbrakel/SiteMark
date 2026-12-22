@@ -53,7 +53,10 @@ test('the stage enters fullscreen', async ({ page }) => {
   // A click without a focused window is silently refused, so click again until it takes.
   await expect(async () => {
     await page.getByRole('button', { name: 'Enter fullscreen' }).click();
-    expect(await page.evaluate(() => document.fullscreenElement?.id)).toBe('stage');
+    // Entering is asynchronous, and once it is on the stage covers the button, so wait instead of clicking again.
+    await expect
+      .poll(() => page.evaluate(() => document.fullscreenElement?.id), { timeout: 2000 })
+      .toBe('stage');
   }).toPass({ timeout: 10_000 });
 });
 
