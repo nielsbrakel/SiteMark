@@ -10,8 +10,9 @@ const inPlaywrightImage = existsSync('/ms-playwright');
 // `pnpm test:e2e` builds the e2e variant first (`wxt build --mode e2e` → .output/chrome-mv3-e2e).
 export default defineConfig({
   testDir: 'tests/e2e',
-  fullyParallel: false,
-  workers: 1,
+  // Every test starts its own browser with an empty profile, so tests can share the machine.
+  fullyParallel: true,
+  workers: 2,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   // A test that only passes on retry is a bug, not a pass (TEST-09).
