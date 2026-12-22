@@ -6,10 +6,10 @@ import { HelpLink } from '@/ui/HelpLink';
 import { useCurrentTab } from '@/ui/hooks/use-current-tab';
 import { useSiteMarkState } from '@/ui/hooks/use-site-mark-state';
 import { useTheme } from '@/ui/hooks/use-theme';
+import { useUnreadable } from '@/ui/hooks/use-unreadable';
 import { SiteLinks } from '@/ui/SiteLinks';
 import styles from './App.module.css';
 import { PopupBody } from './PopupBody';
-import { useStoredUnreadable } from './use-stored-unreadable';
 
 export type PopupAppProps = {
   /** `location.search`: `?tabId=` picks the tab in e2e builds (src/ui/hooks/use-current-tab.ts). */
@@ -20,7 +20,7 @@ export type PopupAppProps = {
 export function PopupApp({ search }: PopupAppProps): ReactNode {
   const tab = useCurrentTab(search);
   const view = useSiteMarkState();
-  const isUnreadable = useStoredUnreadable();
+  const isUnreadable = useUnreadable();
   useTheme(view.status === 'ready' ? view.state.settings.theme : undefined);
   return (
     <main className={styles.popup}>

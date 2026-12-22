@@ -1,10 +1,11 @@
 import type { SiteGroupErrorCode } from '../errors';
 import type { IdGen } from '../ids';
+import { NAME_MAX } from '../limits';
 import type { SiteGroup, SiteMarkState } from '../model/schema';
 import { cleanText } from '../model/text';
 import { err, type Result } from '../result';
 import type { CommandDeps, CommandOf } from './command';
-import { appendSiteGroup, NAME_MAX } from './groups';
+import { appendSiteGroup } from './groups';
 
 const COPY_SUFFIX = ' copy';
 

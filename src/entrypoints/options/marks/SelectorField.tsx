@@ -1,7 +1,6 @@
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { t } from '@/lib/i18n/browser-source';
-import { Field } from '@/ui/components/Field';
-import { useDebounced } from '@/ui/components/mark-form/use-debounced';
+import { AutosaveField } from '@/ui/components/mark-form/AutosaveField';
 import { isValidSelector } from './selector';
 
 export type SelectorFieldProps = {
@@ -22,31 +21,15 @@ export function SelectorField({ selector, onSave }: SelectorFieldProps): ReactNo
     if (!isValidSelector(value)) return setError(t('optionsSelectorInvalid'));
     setError(value === selector ? undefined : await onSave(value));
   };
-  const autosave = useDebounced(() => void save());
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    autosave.flush();
-  };
   return (
-    <form onSubmit={submit}>
-      <Field
-        label={t('optionsSelector')}
-        description={t('optionsSelectorHelp')}
-        {...(error && { error })}
-      >
-        {(control) => (
-          <input
-            {...control}
-            value={value}
-            spellCheck={false}
-            onChange={(event) => {
-              setValue(event.target.value);
-              autosave.schedule();
-            }}
-            onBlur={autosave.flush}
-          />
-        )}
-      </Field>
-    </form>
+    <AutosaveField
+      label={t('optionsSelector')}
+      description={t('optionsSelectorHelp')}
+      spellCheck={false}
+      value={value}
+      error={error}
+      onChange={setValue}
+      onSave={() => void save()}
+    />
   );
 }

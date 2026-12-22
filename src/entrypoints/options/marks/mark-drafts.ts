@@ -1,3 +1,4 @@
+import { RANGES } from '@/core/limits';
 import { presetColor } from '@/core/model/presets';
 import type { ElementEffects, Mark, MarkDraft, PageEffects } from '@/core/model/schema';
 import { nameRibbon } from '@/ui/components/mark-form/effect-catalog';
@@ -29,7 +30,9 @@ export function draftOf(mark: Mark): MarkDraft {
 function pageEffectsFrom(effects: ElementEffects, groupName: string): PageEffects {
   const page: PageEffects = {
     ...(effects.ribbon && { ribbon: effects.ribbon }),
-    ...(effects.tint && { tint: { opacityPct: clamp(effects.tint.opacityPct, 3, 15) } }),
+    ...(effects.tint && {
+      tint: { opacityPct: clamp(effects.tint.opacityPct, ...RANGES.tint.page) },
+    }),
     ...(effects.stripes && { stripes: { opacityPct: effects.stripes.opacityPct, area: 'edge' } }),
   };
   return Object.keys(page).length > 0 ? page : { ribbon: nameRibbon(groupName) };
@@ -38,7 +41,9 @@ function pageEffectsFrom(effects: ElementEffects, groupName: string): PageEffect
 function elementEffectsFrom(effects: PageEffects): ElementEffects {
   const element: ElementEffects = {
     ...(effects.ribbon && { ribbon: effects.ribbon }),
-    ...(effects.tint && { tint: { opacityPct: clamp(effects.tint.opacityPct, 5, 40) } }),
+    ...(effects.tint && {
+      tint: { opacityPct: clamp(effects.tint.opacityPct, ...RANGES.tint.element) },
+    }),
     ...(effects.stripes && { stripes: { opacityPct: effects.stripes.opacityPct } }),
   };
   return Object.keys(element).length > 0

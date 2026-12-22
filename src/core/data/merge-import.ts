@@ -1,5 +1,6 @@
 import type { SiteGroupErrorCode } from '../errors';
 import type { IdGen, SiteGroupId } from '../ids';
+import { MAX_SITE_GROUPS } from '../limits';
 import type { RegexPattern, SiteGroup, SiteMarkState } from '../model/schema';
 import { err, ok, type Result } from '../result';
 import type { OriginPattern } from '../url/origin';
@@ -31,8 +32,6 @@ export type ImportPreview = {
 export type MergeError =
   | Extract<SiteGroupErrorCode, 'siteGroupLimitReached'>
   | RegexBudgetErrorCode;
-
-const MAX_SITE_GROUPS = 200;
 
 function regexPatternsOf(group: SiteGroup): ImportedRegex[] {
   return (['patterns', 'excludes'] as const).flatMap((list) =>

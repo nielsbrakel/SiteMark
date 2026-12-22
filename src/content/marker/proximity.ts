@@ -8,12 +8,6 @@ const FADED_OPACITY = '0.15';
 const TRANSITION = 'opacity 120ms cubic-bezier(0.2, 0.8, 0.2, 1)';
 
 export type ProximityFadeOptions = {
-  /**
-   * The nodes to fade (the ribbons' corner boxes and the banners), read on every check because
-   * views come and go. Each node is measured with `getBoundingClientRect()` and faded itself.
-   * Optional: nodes can also be added one by one with `add()`.
-   */
-  readonly elements?: () => Iterable<HTMLElement>;
   /** Whether the user prefers reduced motion; defaults to the `prefers-reduced-motion` query. */
   readonly reducedMotion?: () => boolean;
 };
@@ -75,7 +69,7 @@ function nearNodes(nodes: Iterable<HTMLElement>, pointer: Point | undefined): Se
  * Fades the nodes near the pointer. Reduced motion turns off the animation (REQ-A11Y-005), not
  * the fade itself: the fade keeps page controls usable, so it happens instantly instead.
  */
-export function createProximityFade(options: ProximityFadeOptions): ProximityFade {
+export function createProximityFade(options: ProximityFadeOptions = {}): ProximityFade {
   const reducedMotion = options.reducedMotion ?? prefersReducedMotion;
   let pointer: Point | undefined;
   let faded = new Set<HTMLElement>();
@@ -89,7 +83,7 @@ export function createProximityFade(options: ProximityFadeOptions): ProximityFad
   };
   const check = () => {
     frame = 0;
-    const near = nearNodes([...(options.elements?.() ?? []), ...added], pointer);
+    const near = nearNodes(added, pointer);
     for (const node of faded) if (!near.has(node)) setFaded(node, false);
     for (const node of near) if (!faded.has(node)) setFaded(node, true);
     faded = near;

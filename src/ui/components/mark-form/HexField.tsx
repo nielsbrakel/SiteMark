@@ -1,8 +1,7 @@
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import type { Hex } from '@/core/model/schema';
-import { Field } from '../Field';
+import { AutosaveField } from './AutosaveField';
 import { useT } from './translate';
-import { useDebounced } from './use-debounced';
 
 const HEX = /^#?([0-9a-f]{6})$/i;
 
@@ -35,27 +34,14 @@ export function HexField({ label, value, onSave }: HexFieldProps): ReactNode {
     if (!color) return setError(t('optionsHexInvalid'));
     setError(color === value ? undefined : await onSave(color));
   };
-  const autosave = useDebounced(() => void save());
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    autosave.flush();
-  };
   return (
-    <form onSubmit={submit}>
-      <Field label={label} {...(error && { error })}>
-        {(control) => (
-          <input
-            {...control}
-            value={text}
-            spellCheck={false}
-            onChange={(event) => {
-              setText(event.target.value);
-              autosave.schedule();
-            }}
-            onBlur={autosave.flush}
-          />
-        )}
-      </Field>
-    </form>
+    <AutosaveField
+      label={label}
+      spellCheck={false}
+      value={text}
+      error={error}
+      onChange={setText}
+      onSave={() => void save()}
+    />
   );
 }

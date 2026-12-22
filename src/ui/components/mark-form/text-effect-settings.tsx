@@ -1,5 +1,5 @@
+import { EFFECT_TEXT_MAX, RANGES } from '@/core/limits';
 import { EffectTextField } from './EffectTextField';
-import { RANGES } from './effect-catalog';
 import { Choice, type Effects, Range, type SetEffect } from './setting-controls';
 import { useT } from './translate';
 
@@ -26,7 +26,7 @@ export function RibbonSettings({
       <EffectTextField
         label={t('optionsRibbonText')}
         value={value.text}
-        maxLength={16}
+        maxLength={EFFECT_TEXT_MAX.ribbon}
         onSave={(text) => set({ ...value, text })}
       />
       <Choice
@@ -52,7 +52,7 @@ export function BannerSettings({
       <EffectTextField
         label={t('optionsBannerText')}
         value={value.text}
-        maxLength={60}
+        maxLength={EFFECT_TEXT_MAX.banner}
         onSave={(text) => set({ ...value, text })}
       />
       <Choice
@@ -90,7 +90,7 @@ export function WatermarkSettings({
       <EffectTextField
         label={t('optionsWatermarkText')}
         value={value.text}
-        maxLength={24}
+        maxLength={EFFECT_TEXT_MAX.watermark}
         onSave={(text) => set({ ...value, text })}
       />
       <Range
@@ -117,7 +117,7 @@ export function TitlePrefixSettings({
       <EffectTextField
         label={t('optionsTitlePrefixText')}
         value={value.text}
-        maxLength={16}
+        maxLength={EFFECT_TEXT_MAX.titlePrefix}
         onSave={(text) => set({ text })}
       />
       <p>{t('optionsTitlePrefixHelp')}</p>

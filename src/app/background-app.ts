@@ -55,11 +55,11 @@ export type BackgroundApp = {
   readonly handlers: BackgroundHandlers;
   /** A keyboard command on a tab (src/platform/commands.ts resolves the tab). */
   runCommand(name: CommandName, tabId: number): Promise<void>;
-  /** Runs on every background start (plan §3.1): registration sync and read-only badges. */
+  /** Runs on every background start (plan §3.1): registration sync and read-only stickers. */
   start(): Promise<void>;
-  /** `runtime.onInstalled`: the welcome tab on a fresh install (REQ-OPT-001), then a sync. */
   /** Re-reads the tabs' URLs: stickers for sites whose groups are off (REQ-POP-010). */
   refreshTabs(): Promise<void>;
+  /** `runtime.onInstalled`: the welcome tab on a fresh install (REQ-OPT-001), then a sync. */
   installed(reason: string): Promise<void>;
   /** Completes grants and follows revocations (D-229); the listeners are the ports'. */
   watchPermissions(): Unsubscribe;

@@ -65,7 +65,7 @@ export function markerPorts(): MarkerPorts {
         logger,
         labels: markerLabels,
         documentEffects: lazyDocumentEffects(hooks),
-        onViewMount: proximityOnMount(() => createProximityFade({})),
+        onViewMount: proximityOnMount(createProximityFade),
         ...hooks,
       }),
   };

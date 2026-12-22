@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import { createInMemoryLogger } from '../../src/app/testing/in-memory-logger';
+import type { DocumentEffects } from '../../src/content/marker/document-effects-port';
 import type { Host, HostOptions } from '../../src/content/marker/host';
 import type { RendererDeps } from '../../src/content/marker/renderer';
 import type { ViewFactory } from '../../src/content/marker/view-set';
@@ -117,11 +118,17 @@ export function rendererDeps(overrides: Partial<RendererDeps> = {}) {
   const views = recordingViews();
   const logger = createInMemoryLogger();
   const labels = vi.fn(() => LABELS);
+  const documentEffects: DocumentEffects = {
+    apply: () => undefined,
+    faviconStatus: () => 'off',
+    dispose: () => undefined,
+  };
   const deps = {
     createHost: hosts.create,
     logger,
     labels,
     createView: views.create,
+    documentEffects,
     ...overrides,
   } satisfies RendererDeps;
   return { deps, hosts, views, logger, labels };

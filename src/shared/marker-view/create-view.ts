@@ -1,7 +1,13 @@
 import type { RenderItem } from '../../core/render/render-plan';
 import { assertNever } from '../../core/result';
 import { createBannerView } from './banner';
-import type { DrawnItem, EffectView, ViewContext, ViewRect } from './effect-view';
+import {
+  type DrawnItem,
+  type EffectView,
+  isDrawn,
+  type ViewContext,
+  type ViewRect,
+} from './effect-view';
 import { createFrameView } from './frame';
 import { createOutlineView } from './outline';
 import { createElementRibbonView, createPageRibbonView } from './ribbon';
@@ -11,10 +17,6 @@ import { createWatermarkView } from './watermark';
 
 type PageDrawnItem = Extract<DrawnItem, { target: 'page' }>;
 type ElementDrawnItem = Exclude<DrawnItem, { target: 'page' }>;
-
-function isDrawn(item: RenderItem): item is DrawnItem {
-  return item.effect !== 'titlePrefix' && item.effect !== 'favicon';
-}
 
 /** Items of one kind can update each other's view. */
 function kindOf(item: DrawnItem): string {

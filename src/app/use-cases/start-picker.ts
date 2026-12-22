@@ -18,7 +18,7 @@ export type StartPickerDeps = {
 
 export type StartPickerRequest = { readonly tabId: number; readonly repickMarkId?: MarkId };
 
-/** How long the "✕" badge stays (REQ-CMD-001: "briefly"). */
+/** How long the "✕" sticker stays (REQ-CMD-001: "briefly"). */
 const RESTRICTED_BADGE_MS = 2000;
 
 /**

@@ -1,9 +1,7 @@
 import type { IdGen } from '../ids';
+import { EFFECT_TEXT_MAX, NAME_MAX } from '../limits';
 import { presetColor } from './presets';
 import type { PageMark, SiteGroup, SiteMarkState } from './schema';
-
-const NAME_MAX = 40;
-const RIBBON_TEXT_MAX = 16;
 
 /** The parts of a page URL "Mark this site" needs; a `URL` object fits. */
 export type SiteOrigin = {
@@ -25,7 +23,7 @@ function hostRibbon(hostname: string, idGen: IdGen): PageMark {
     color: presetColor('blue'),
     textColor: 'auto',
     target: { kind: 'page' },
-    effects: { ribbon: { text: hostname.slice(0, RIBBON_TEXT_MAX), corner: 'top-right' } },
+    effects: { ribbon: { text: hostname.slice(0, EFFECT_TEXT_MAX.ribbon), corner: 'top-right' } },
   };
 }
 

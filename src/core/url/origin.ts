@@ -1,5 +1,6 @@
 import type { RegexErrorCode, UrlPatternErrorCode } from '../errors';
 import type { Brand } from '../ids';
+import { MAX_REGEX_ORIGINS } from '../limits';
 import { err, ok, type Result } from '../result';
 import { memoize } from './memo';
 import { type ParsedWildcard, parseWildcard } from './parse';
@@ -11,9 +12,6 @@ import { matchWildcard } from './wildcard-match';
  * (no port, lowercase ASCII host) and never broad. Only this module produces one.
  */
 export type OriginPattern = Brand<string, 'OriginPattern'>;
-
-/** A regex pattern runs on 1…20 explicit origins (REQ-URL-004). */
-const MAX_REGEX_ORIGINS = 20;
 
 /** The origin a wildcard pattern needs (REQ-URL-005): port dropped, path `/*`, `*.` kept. */
 export function toOriginPattern(pattern: ParsedWildcard): OriginPattern {

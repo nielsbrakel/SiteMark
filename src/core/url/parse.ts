@@ -1,4 +1,5 @@
 import type { UrlPatternErrorCode } from '../errors';
+import { MAX_WILDCARDS, PATTERN_MAX } from '../limits';
 import { err, ok, type Result } from '../result';
 import { isPublicSuffix } from './broad';
 import { isIpAddress, normalizeHost, parsePort, splitHostPort } from './host';
@@ -23,9 +24,6 @@ export type ParsedWildcard = {
 
 type Code = UrlPatternErrorCode;
 
-/** REQ-URL-010: at most 500 characters (input and stored form) and 10 wildcards. */
-const MAX_LENGTH = 500;
-const MAX_WILDCARDS = 10;
 /** The browser's match-everything pattern (REQ-URL-009). */
 const ALL_URLS = '<all_urls>';
 
@@ -97,7 +95,7 @@ export function parseWildcard(input: string): Result<ParsedWildcard, UrlPatternE
   const text = input.trim();
   if (text === '') return err('patternEmpty');
   if (text.toLowerCase() === ALL_URLS) return err('patternTooBroad');
-  if (text.length > MAX_LENGTH) return err('patternTooLong');
+  if (text.length > PATTERN_MAX) return err('patternTooLong');
   if (text.split('*').length - 1 > MAX_WILDCARDS) return err('patternTooManyWildcards');
   const split = splitScheme(text);
   if (!split.ok) return split;
@@ -107,7 +105,7 @@ export function parseWildcard(input: string): Result<ParsedWildcard, UrlPatternE
   if (!authority.ok) return authority;
   const path = normalizePath(end < 0 ? '' : rest.slice(end));
   const parsed = { scheme, ...authority.value, path, matchesQuery: path.includes('?') };
-  return formatWildcard(parsed).length > MAX_LENGTH ? err('patternTooLong') : ok(parsed);
+  return formatWildcard(parsed).length > PATTERN_MAX ? err('patternTooLong') : ok(parsed);
 }
 
 /** The canonical text of a parsed pattern: `scheme://[*.]host[:port]/path`. */

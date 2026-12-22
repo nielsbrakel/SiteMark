@@ -1,3 +1,4 @@
+import { EFFECT_TEXT_MAX } from '../../core/limits';
 import type { ElementEffects, ElementMark, MarkDraft } from '../../core/model/schema';
 import { assertNever } from '../../core/result';
 import type { ElementEffectKind, SavePick } from '../protocol';
@@ -5,12 +6,10 @@ import type { ElementEffectKind, SavePick } from '../protocol';
 // What a pick turns into (REQ-PICK-005): the panel only chooses effect chips and a color, so each
 // chip gets default settings here; the options page tunes them later ("More options…").
 
-const RIBBON_TEXT_MAX = 16;
-
 function effectFor(kind: ElementEffectKind, hostname: string): ElementEffects {
   switch (kind) {
     case 'ribbon':
-      return { ribbon: { text: hostname.slice(0, RIBBON_TEXT_MAX), corner: 'top-right' } };
+      return { ribbon: { text: hostname.slice(0, EFFECT_TEXT_MAX.ribbon), corner: 'top-right' } };
     case 'outline':
       return { outline: { widthPx: 3, style: 'solid', pulse: false } };
     case 'tint':

@@ -1,4 +1,4 @@
-const SELECTOR_MAX = 500;
+import { SELECTOR_MAX } from '@/core/limits';
 
 /**
  * Is `selector` a CSS selector the marker can use (REQ-OPT-003): 1–500 characters that the

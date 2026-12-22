@@ -1,5 +1,6 @@
 import type { SiteGroupErrorCode } from '../errors';
 import type { MarkId } from '../ids';
+import { MAX_GROUP_ITEMS } from '../limits';
 import {
   type Mark,
   type MarkDraft,
@@ -9,12 +10,10 @@ import {
 } from '../model/schema';
 import { err, ok, type Result } from '../result';
 import type { CommandDeps, CommandOf } from './command';
-import { updateGroup } from './groups';
+import { clamped, updateGroup } from './groups';
 
 // Mark reducers (REQ-GRP-002, REQ-MARK-001): 0..50 marks per site group, each validated by the
 // mark schema and stored the way the schema reads it (cleaned label, lowercase hex).
-
-const MAX_MARKS = 50;
 
 type MarkResult = Result<SiteMarkState, SiteGroupErrorCode>;
 type GroupChange = Result<SiteGroup, SiteGroupErrorCode>;
@@ -35,7 +34,7 @@ export function addMark(
   { idGen }: CommandDeps,
 ): MarkResult {
   return updateGroup(state, groupId, (group): GroupChange => {
-    if (group.marks.length >= MAX_MARKS) return err('markLimitReached');
+    if (group.marks.length >= MAX_GROUP_ITEMS) return err('markLimitReached');
     const added = validMark(mark, () => idGen.markId());
     return added.ok ? ok({ ...group, marks: [...group.marks, added.value] }) : added;
   });
@@ -75,7 +74,6 @@ export function moveMark(
     const mark = group.marks[index];
     if (!mark) return err('markNotFound');
     const rest = group.marks.toSpliced(index, 1);
-    const target = Math.min(Math.max(toIndex, 0), rest.length);
-    return ok({ ...group, marks: rest.toSpliced(target, 0, mark) });
+    return ok({ ...group, marks: rest.toSpliced(clamped(toIndex, rest), 0, mark) });
   });
 }

@@ -1,7 +1,6 @@
-import { type FormEvent, type ReactNode, useState } from 'react';
-import { Field } from '../Field';
+import { type ReactNode, useState } from 'react';
+import { AutosaveField } from './AutosaveField';
 import { useT } from './translate';
-import { useDebounced } from './use-debounced';
 
 export type EffectTextFieldProps = {
   readonly label: string;
@@ -29,27 +28,14 @@ export function EffectTextField({
     setError(undefined);
     if (trimmed !== value) onSave(trimmed);
   };
-  const autosave = useDebounced(save);
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    autosave.flush();
-  };
   return (
-    <form onSubmit={submit}>
-      <Field label={label} {...(error && { error })}>
-        {(control) => (
-          <input
-            {...control}
-            value={text}
-            maxLength={maxLength}
-            onChange={(event) => {
-              setText(event.target.value);
-              autosave.schedule();
-            }}
-            onBlur={autosave.flush}
-          />
-        )}
-      </Field>
-    </form>
+    <AutosaveField
+      label={label}
+      maxLength={maxLength}
+      value={text}
+      error={error}
+      onChange={setText}
+      onSave={save}
+    />
   );
 }

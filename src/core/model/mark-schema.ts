@@ -1,5 +1,6 @@
 import type { ZodType } from 'zod';
 import type { MarkId } from '../ids';
+import { SELECTOR_MAX } from '../limits';
 import { elementEffectsSchema } from './element-effects-schema';
 import { hexSchema, idSchema, userText } from './fields';
 import { pageEffectsSchema } from './page-effects-schema';
@@ -8,8 +9,6 @@ import { z } from './zod';
 
 // REQ-MARK-001: a mark targets the page or an element and has a color, a text color and effects
 // that fit its target (REQ-MARK-014, D-223). A draft is a mark before the background gives it an ID.
-
-const MAX_SELECTOR = 500;
 
 const idField = { id: idSchema<MarkId>() };
 
@@ -25,12 +24,12 @@ const pageFields = {
   effects: pageEffectsSchema,
 };
 
-const selectorMessage = `Expected a CSS selector of 1-${MAX_SELECTOR} characters`;
+const selectorMessage = `Expected a CSS selector of 1-${SELECTOR_MAX} characters`;
 
 const elementFields = {
   target: z.strictObject({
     kind: z.literal('element'),
-    selector: z.string(selectorMessage).min(1, selectorMessage).max(MAX_SELECTOR, selectorMessage),
+    selector: z.string(selectorMessage).min(1, selectorMessage).max(SELECTOR_MAX, selectorMessage),
   }),
   effects: elementEffectsSchema,
 };

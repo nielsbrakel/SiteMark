@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { websiteLocales } from '../i18n/locales';
-import { currentMilestone, navRoutes, publishedRoutes, type Route, routeTable } from './routes';
+import { currentMilestone, publishedRoutes, type Route, routeTable } from './routes';
 import { alternates, assetUrl, canonicalUrl, outputFile, routePath } from './urls';
 
 const route = (page: Route['page']): Route => {
@@ -87,8 +87,12 @@ describe('REQ-PAGE-007 the route table hides pages of unfinished milestones', ()
   });
 
   it('shows Home, Playground, Help and Privacy in the navigation once they exist; support lives in help', () => {
-    expect(pages(navRoutes('W1'))).toEqual(['home', 'privacy']);
-    expect(pages(navRoutes('W2'))).toEqual(['home', 'playground', 'help', 'privacy']);
+    expect(pages(routeTable().filter((route) => route.nav))).toEqual([
+      'home',
+      'playground',
+      'help',
+      'privacy',
+    ]);
   });
 });
 
