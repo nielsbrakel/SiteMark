@@ -2,11 +2,6 @@
 
 ## Unreleased
 
-- Quick changes in the mark editor are no longer lost: a slider or color you change just before you close the editor is saved, and two changes right after each other are both kept.
-- When a picked element can't be saved, the panel now says why instead of doing nothing.
-- After you fix an export file that was refused, you can choose the same file again.
-- High contrast (forced colors): the label of a selected option, such as the pattern type or the language, is readable again. So is the picker's On label and the key word on the website's home page.
-
 ## 1.3.0
 
 - The toolbar icon now carries a small sticker: a green check where a site group is active, a grey dash where its marks are hidden or the group is switched off, and an amber exclamation mark when something can't be drawn fully. It replaces the text badge.
@@ -14,6 +9,10 @@
 - Choosing an element looks like the rest of SiteMark: the panel is a ruled notebook page with wavy dividers and On / Off switches for the effects, the hint and the size tag are paper notes, and the element you point at gets a solid outline with taped corners instead of a dashed one.
 - The SiteMark logo and wordmark animate again every time the popup, the settings page or a website page opens.
 - New store images show the toolbar sticker, the popup switches and the notebook-style element picker.
+- Quick changes in the mark editor are no longer lost: a slider or color you change just before you close the editor is saved, and two changes right after each other are both kept.
+- When a picked element can't be saved, the panel now says why instead of doing nothing.
+- After you fix an export file that was refused, you can choose the same file again.
+- High contrast (forced colors): the label of a selected option, such as the pattern type or the language, is readable again. So is the picker's On label and the key word on the website's home page.
 
 ## 1.2.3
 
