@@ -5,6 +5,7 @@
 - Quick changes in the mark editor are no longer lost: a slider or color you change just before you close the editor is saved, and two changes right after each other are both kept.
 - When a picked element can't be saved, the panel now says why instead of doing nothing.
 - After you fix an export file that was refused, you can choose the same file again.
+- High contrast (forced colors): the label of a selected option, such as the pattern type or the language, is readable again. So is the picker's On label and the key word on the website's home page.
 
 ## 1.3.0
 

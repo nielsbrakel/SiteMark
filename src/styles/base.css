@@ -193,7 +193,8 @@ pre code {
 }
 
 /* REQ-A11Y-007: forced colors drop shadows and author colors, so boundaries, states and focus
-   switch to system colors. Marks opt out separately with forced-color-adjust: none. */
+   switch to system colors. Marks opt out separately with forced-color-adjust: none,
+   and so does text on a Highlight fill: the browser's Canvas backplate behind text would hide HighlightText. */
 @media (forced-colors: active) {
   :focus-visible {
     outline-color: Highlight;
@@ -221,5 +222,6 @@ pre code {
   .sm-button[aria-pressed='true'] {
     background: Highlight;
     color: HighlightText;
+    forced-color-adjust: none;
   }
 }

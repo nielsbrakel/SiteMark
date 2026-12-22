@@ -237,6 +237,7 @@ export const PANEL_CSS = `
   .sm-panel__switch[aria-checked='true'] .sm-panel__track {
     background: Highlight;
     color: HighlightText;
+    forced-color-adjust: none;
   }
   .sm-panel__track::after {
     background: ButtonText;
