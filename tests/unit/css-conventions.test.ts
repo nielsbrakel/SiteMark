@@ -75,6 +75,36 @@ describe('REQ-THEME-002 links take the accent text token, not the browser defaul
   });
 });
 
+describe('REQ-A11Y-007 REQ-WEBUX-005 text on a Highlight fill stays readable in forced colors', () => {
+  const websiteCss = readdirSync('website/src', { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => path.join('website/src', file));
+
+  // The browser paints a Canvas-colored backplate behind text, which hides HighlightText (white on white,
+  // black on black) unless the element opts out. System colors still apply after opting out.
+  it('opts out of the text backplate wherever text is HighlightText', () => {
+    const files = [...cssFiles, ...websiteCss, 'src/content/picker/panel-css.ts'];
+    const rules = files.flatMap((file) =>
+      (readFileSync(file, 'utf8').match(/[^{}]*{[^{}]*}/g) ?? [])
+        .filter((rule) => /[{;\s]color:\s*HighlightText/.test(rule))
+        .map((rule) => ({ file, rule })),
+    );
+    expect(rules.length).toBeGreaterThan(0);
+    const hidden = rules.filter(({ rule }) => !/forced-color-adjust:\s*none/.test(rule));
+    expect(hidden.map(({ file, rule }) => `${file}: ${rule.trim()}`)).toEqual([]);
+  });
+
+  it('shows the key word of the home heading and the arrows of the compare handle', () => {
+    const forced = (file: string) => forcedColorsBlock(readFileSync(file, 'utf8'));
+    expect(forced('website/src/pages/HomePage.module.css')).toMatch(
+      /\.title mark\s*{[^}]*color:\s*CanvasText/,
+    );
+    expect(forced('website/src/hero/HeroCompare.module.css')).toMatch(
+      /\.arrows\s*{[^}]*stroke:\s*CanvasText/,
+    );
+  });
+});
+
 describe('REQ-WEBUX-001 the website uses the extension design system and never its own colors', () => {
   const lintCss = async (code: string) =>
     (
