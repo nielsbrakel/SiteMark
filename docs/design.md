@@ -60,6 +60,7 @@ Light is **Kraft & Coral**. Dark is the same look on a deep plum board (D-289, r
 | `--sm-success`        | `#17692e`                                  | `#7be09a`                                  | "found" (6.3:1 / 7.8:1 on paper)                                            |
 | `--sm-warning`        | `#7d5400`                                  | `#f0c35a`                                  | "not found", "not granted" (6.2:1 / 7.2:1)                                  |
 | `--sm-danger`         | `#a63d28`                                  | `#ff9c8c`                                  | Errors (5.9:1 / 6.9:1)                                                      |
+| `--sm-on-danger`      | `#ffffff`                                  | `#17121f`                                  | Text on a solid danger fill (Reset everything, Delete site group)           |
 | `--sm-tape-1` … `-4`  | `#f5cf5a`, `#8fc8e8`, `#9bd6a8`, `#f4a3b5` | `#f5cf5a`, `#b9a8ff`, `#8fd9c8`, `#ff8fb0` | Tape, pins, sticker fills (decorative, never the only signal)               |
 | `--sm-brand-coral`    | `#e8664d`                                  | —                                          | Logo only (decorative)                                                      |
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Delete site group and Reset everything are solid red buttons now, and so are their last confirmation steps, so a destructive action is easy to tell from the others.
+
 - A URL pattern or exclude can't be added twice to the same list, and two site groups can't share a name (capitals don't count).
 - Choosing an export file over 1 MB now says the file is too large, instead of "couldn't save this change".
 - The picker's key hint disappears once you have chosen an element, so it no longer covers the top of the page.

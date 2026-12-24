@@ -36,6 +36,12 @@
   color: var(--sm-on-accent);
 }
 
+.button[data-variant='danger'] {
+  border-color: var(--sm-danger);
+  background: var(--sm-danger);
+  color: var(--sm-on-danger);
+}
+
 .button[data-variant='quiet'] {
   border-color: transparent;
   background: transparent;
