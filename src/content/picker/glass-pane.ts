@@ -1,4 +1,3 @@
-import { notImplemented } from '../../core/not-implemented';
 import { elementAt } from './candidate';
 import { GLASS_PANE_CSS } from './glass-pane-css';
 import { drawHighlight, type PaneLabels } from './highlight';
@@ -71,7 +70,10 @@ function listenForPointer(pane: HTMLElement, hooks: PaneHooks): void {
 }
 
 /** The focusable cover, named and described by the keyboard hint. */
-function buildPane(root: HTMLElement, labels: PaneLabels): HTMLElement {
+function buildPane(
+  root: HTMLElement,
+  labels: PaneLabels,
+): { readonly pane: HTMLElement; readonly hint: HTMLElement } {
   const pane = createPart(root, 'div', 'pane');
   const hint = createPart(root, 'div', 'hint');
   hint.id = 'sm-picker-hint';
@@ -79,7 +81,7 @@ function buildPane(root: HTMLElement, labels: PaneLabels): HTMLElement {
   pane.setAttribute('role', 'application');
   pane.setAttribute('aria-label', labels.paneName);
   pane.setAttribute('aria-describedby', hint.id);
-  return pane;
+  return { pane, hint };
 }
 
 function buildLive(root: HTMLElement): HTMLElement {
@@ -95,7 +97,7 @@ function buildLive(root: HTMLElement): HTMLElement {
  */
 export function createGlassPane(hooks: PaneHooks, labels: PaneLabels): GlassPane {
   const host = createPickerHost([GLASS_PANE_CSS, PANEL_CSS]);
-  const pane = buildPane(host.root, labels);
+  const { pane, hint } = buildPane(host.root, labels);
   const parts = {
     outline: createPart(host.root, 'div', 'outline'),
     tooltip: createPart(host.root, 'div', 'tooltip'),
@@ -118,7 +120,7 @@ export function createGlassPane(hooks: PaneHooks, labels: PaneLabels): GlassPane
       draw();
     },
     hideHint() {
-      notImplemented();
+      hint.style.display = 'none';
     },
     dispose() {
       if (disposed) return;

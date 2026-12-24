@@ -57,6 +57,7 @@ export function runPicker(deps: PickerDeps): PickerSession {
         pane.highlight(next.candidate);
         return;
       case 'editing':
+        pane.hideHint();
         pane.highlight(next.selection);
         deps.onSelect(next.selection, session, pane.root);
         return;
