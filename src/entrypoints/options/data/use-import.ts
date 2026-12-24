@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ImportFailure, ImportMode, ImportSummary } from '@/app/protocol';
+import { IMPORT_MAX_BYTES } from '@/core/data/import';
 import { errorMessageKey } from '@/core/errors';
 import type { Result } from '@/core/result';
 import { t } from '@/lib/i18n/browser-source';
@@ -35,6 +36,10 @@ export type Import = {
 export function useImport(): Import {
   const [state, setState] = useState<ImportState>({ status: 'idle' });
   const choose = async (chosen: File) => {
+    // The background refuses bigger messages with a generic error, so say it here.
+    if (chosen.size > IMPORT_MAX_BYTES) {
+      return setState({ status: 'error', message: t(errorMessageKey('importTooLarge')) });
+    }
     const text = await chosen.text();
     const reply = await sendToBackground('importPreview', { text });
     const failure = failureText(reply);
