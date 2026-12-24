@@ -84,6 +84,10 @@ describe.each(Object.entries(themes))('%s theme', (_theme, tokens) => {
       expect(ratio('--sm-on-accent', '--sm-accent')).toBeGreaterThanOrEqual(4.5);
     });
 
+    it('--sm-on-danger on --sm-danger', () => {
+      expect(ratio('--sm-on-danger', '--sm-danger')).toBeGreaterThanOrEqual(4.5);
+    });
+
     // The quiet button's hover and the picker's pressed chip sit on paper: accent text on the soft accent fill.
     it('--sm-accent-text on --sm-accent-soft over --sm-surface', () => {
       const fill = over(tokens, '--sm-accent-soft', '--sm-surface');
