@@ -1,3 +1,4 @@
+import { notImplemented } from '../../core/not-implemented';
 import { elementAt } from './candidate';
 import { GLASS_PANE_CSS } from './glass-pane-css';
 import { drawHighlight, type PaneLabels } from './highlight';
@@ -25,6 +26,8 @@ export type GlassPane = {
   readonly root: HTMLElement;
   /** Outlines the element and shows its tooltip; `null` hides both. */
   highlight(element: Element | null): void;
+  /** Takes the keyboard hint off the screen; it stays the pane's description. */
+  hideHint(): void;
   /** Removes the pane and its listeners. Idempotent. */
   dispose(): void;
 };
@@ -113,6 +116,9 @@ export function createGlassPane(hooks: PaneHooks, labels: PaneLabels): GlassPane
     highlight(element) {
       highlighted = element;
       draw();
+    },
+    hideHint() {
+      notImplemented();
     },
     dispose() {
       if (disposed) return;

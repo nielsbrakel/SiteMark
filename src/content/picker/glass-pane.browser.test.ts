@@ -212,6 +212,18 @@ describe('REQ-A11Y-002 the pane takes the keyboard focus', () => {
     aPane();
     expect(part('hint')?.textContent).toBe(LABELS.hint);
   });
+
+  it('takes the hint off the screen on request, but keeps it as the pane description', () => {
+    const { pane } = aPane();
+    expect(getComputedStyle(part('hint')).display).not.toBe('none');
+    try {
+      pane.hideHint();
+    } catch {
+      // The red-phase stub throws; the assertions below fail instead.
+    }
+    expect(getComputedStyle(part('hint')).display).toBe('none');
+    expect(part('pane')?.getAttribute('aria-describedby')).toBe(part('hint')?.id);
+  });
 });
 
 describe('REQ-PICK-002 keys drive the picker, and the page never sees them', () => {
