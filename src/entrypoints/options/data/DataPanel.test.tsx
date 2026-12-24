@@ -170,12 +170,26 @@ describe('REQ-OPT-005 REQ-DATA-004 REQ-DATA-005 import: preview, merge or replac
   it.each([
     ['{', 'This file is not valid JSON.'],
     ['{"format":"something-else"}', 'This file is not a valid SiteMark export.'],
-  ])('explains why %j cannot be imported and changes nothing', async (text, reason) => {
+    [
+      '{"format":"sitemark-export","schemaVersion":99}',
+      'This file comes from a newer or unknown version of SiteMark. Update SiteMark and try again.',
+    ],
+  ])('explains why %.40j cannot be imported and changes nothing', async (text, reason) => {
     const { background } = await openData();
     chooseFile(text);
     expect(await findRole('alert', {}, importSection())).toHaveTextContent(reason);
     expect(within(importSection()).queryByRole('button', { name: 'Import' })).toBeNull();
     expect(background.imports).toEqual([]);
+  });
+
+  it('says a file over 1 MB is too large without sending it (the background refuses big messages)', async () => {
+    await openData();
+    const send = vi.spyOn(fakeBrowser.runtime, 'sendMessage');
+    chooseFile('x'.repeat(1024 * 1024 + 1));
+    expect(await findRole('alert', {}, importSection())).toHaveTextContent(
+      'This file is too large to import.',
+    );
+    expect(send).not.toHaveBeenCalled();
   });
 });
 
