@@ -52,14 +52,16 @@ export function DeleteGroupButton(props: DeleteGroupButtonProps): ReactNode {
   const actions = (
     <>
       <Button onClick={() => setConfirming(false)}>{t('optionsCancel')}</Button>
-      <Button variant="primary" onClick={confirm}>
+      <Button variant="danger" onClick={confirm}>
         {t('optionsDelete')}
       </Button>
     </>
   );
   return (
     <>
-      <Button onClick={() => setConfirming(true)}>{t('optionsDeleteGroup')}</Button>
+      <Button variant="danger" onClick={() => setConfirming(true)}>
+        {t('optionsDeleteGroup')}
+      </Button>
       <Dialog
         open={isConfirming}
         onClose={() => setConfirming(false)}

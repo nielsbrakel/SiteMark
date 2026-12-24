@@ -51,7 +51,9 @@ export function ResetSection({ notify }: { readonly notify: Notify }): ReactNode
         onChange={setRevoke}
       />
       <div>
-        <Button onClick={() => setStep('first')}>{t('optionsReset')}</Button>
+        <Button variant="danger" onClick={() => setStep('first')}>
+          {t('optionsReset')}
+        </Button>
       </div>
       <p aria-live="polite">{isDone ? t('optionsResetDone') : ''}</p>
       <Dialog
@@ -61,7 +63,10 @@ export function ResetSection({ notify }: { readonly notify: Notify }): ReactNode
         actions={
           <>
             <Button onClick={() => setStep('closed')}>{t('optionsCancel')}</Button>
-            <Button variant="primary" onClick={() => (isFirst ? setStep('second') : void reset())}>
+            <Button
+              variant={isFirst ? 'primary' : 'danger'}
+              onClick={() => (isFirst ? setStep('second') : void reset())}
+            >
               {t(isFirst ? 'optionsContinue' : 'optionsReset')}
             </Button>
           </>

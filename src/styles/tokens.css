@@ -52,6 +52,7 @@
   --sm-success: #17692e; /* 6.3:1 on paper */
   --sm-warning: #7d5400; /* 6.2:1 */
   --sm-danger: #a63d28;
+  --sm-on-danger: #fff; /* text on a solid danger fill */
 
   /* Shape */
   --sm-radius-sm: 3px;
@@ -143,6 +144,7 @@
     --sm-success: #7be09a;
     --sm-warning: #f0c35a;
     --sm-danger: #ff9c8c;
+    --sm-on-danger: #17121f;
   }
 }
 
@@ -174,6 +176,7 @@
   --sm-success: #7be09a;
   --sm-warning: #f0c35a;
   --sm-danger: #ff9c8c;
+  --sm-on-danger: #17121f;
 }
 
 @media (prefers-reduced-motion: reduce) {
