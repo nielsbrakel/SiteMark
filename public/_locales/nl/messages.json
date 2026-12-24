@@ -148,6 +148,14 @@
     "message": "Voeg een URL-patroon toe voordat je deze sitegroep aanzet.",
     "description": "Fout in sitegroep: een ingeschakelde sitegroep heeft minstens één URL-patroon nodig."
   },
+  "errorSiteGroupNameTaken": {
+    "message": "Een andere sitegroep heet al zo.",
+    "description": "Site group error: the name is used by another site group."
+  },
+  "errorPatternDuplicate": {
+    "message": "Dit patroon staat al in de lijst.",
+    "description": "URL pattern error: the same pattern is already in the list or excludes."
+  },
   "errorSiteGroupNameInvalid": {
     "message": "Vul een naam van 1 tot 40 tekens in.",
     "description": "Fout in sitegroep: de naam van de sitegroep is leeg of langer dan 40 tekens."

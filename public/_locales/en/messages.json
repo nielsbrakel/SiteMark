@@ -148,6 +148,14 @@
     "message": "Add a URL pattern before you turn on this site group.",
     "description": "Site group error: an enabled site group needs at least one URL pattern."
   },
+  "errorSiteGroupNameTaken": {
+    "message": "Another site group already has this name.",
+    "description": "Site group error: the name is used by another site group."
+  },
+  "errorPatternDuplicate": {
+    "message": "This pattern is already in the list.",
+    "description": "URL pattern error: the same pattern is already in the list or excludes."
+  },
   "errorSiteGroupNameInvalid": {
     "message": "Enter a name of 1 to 40 characters.",
     "description": "Site group error: the site group name is empty or longer than 40 characters."

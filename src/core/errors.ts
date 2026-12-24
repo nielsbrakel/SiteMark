@@ -47,6 +47,8 @@ export type DataErrorCode =
 export type SiteGroupErrorCode =
   | 'siteGroupNeedsPattern'
   | 'siteGroupNameInvalid'
+  | 'siteGroupNameTaken'
+  | 'patternDuplicate'
   | 'siteGroupLimitReached'
   | 'patternLimitReached'
   | 'excludeLimitReached'
