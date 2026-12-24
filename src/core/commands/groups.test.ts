@@ -54,6 +54,12 @@ describe('REQ-GRP-001 create a site group at the bottom of the list', () => {
     expect(next.revision).toBe(0);
   });
 
+  it('refuses a name another group already has, ignoring case', () => {
+    expect(create(stateWith(aSiteGroup({ name: 'Prod' })), ' prod ')).toEqual(
+      err('siteGroupNameTaken'),
+    );
+  });
+
   it('strips invisible and bidi characters and trims the name', () => {
     expect(namesOf(applied(create(stateWith(), ' ‮Stag​ing\n ')))).toEqual(['Staging']);
   });
@@ -92,6 +98,15 @@ describe('REQ-GRP-001 rename a site group', () => {
   it.each(['', '​', 'x'.repeat(41)])('refuses the invalid name %j', (name) => {
     const group = aSiteGroup();
     expect(rename(stateWith(group), group.id, name)).toEqual(err('siteGroupNameInvalid'));
+  });
+
+  it("refuses the name of another group but keeps a group's own name", () => {
+    const [prod, test] = [aSiteGroup({ name: 'Prod' }), aSiteGroup({ name: 'Test' })];
+    expect(rename(stateWith(prod, test), test.id, 'prod')).toEqual(err('siteGroupNameTaken'));
+    expect(namesOf(applied(rename(stateWith(prod, test), test.id, 'TEST')))).toEqual([
+      'Prod',
+      'TEST',
+    ]);
   });
 
   it('reports a site group that no longer exists', () => {

@@ -31,6 +31,13 @@ describe('REQ-URL-008 REQ-GRP-002 add an exclude pattern', () => {
     expect(next.siteGroups).toEqual([{ ...group, excludes: [existing, added] }]);
   });
 
+  it('refuses an exclude that is already in the list', () => {
+    const group = aSiteGroup({ excludes: [aWildcardPattern({ value: '*://example.com/*' })] });
+    expect(add(stateWith(group), group.id, wildcard('EXAMPLE.com'))).toEqual(
+      err('patternDuplicate'),
+    );
+  });
+
   it('never stores an invalid or broad exclude', () => {
     const group = aSiteGroup();
     const state = stateWith(group);

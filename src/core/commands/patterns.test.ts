@@ -86,6 +86,36 @@ describe('REQ-GRP-002 REQ-URL-003 add a URL pattern to a site group', () => {
   });
 });
 
+describe('REQ-GRP-002 REQ-URL-003 a pattern is in the list only once', () => {
+  it('refuses a pattern that canonicalizes to one already there', () => {
+    const group = aSiteGroup({ patterns: [aWildcardPattern({ value: '*://example.com/*' })] });
+    expect(add(stateWith(group), group.id, wildcard(' EXAMPLE.com '))).toEqual(
+      err('patternDuplicate'),
+    );
+  });
+
+  it('refuses an edit that makes a pattern equal to another one', () => {
+    const [a, b] = [aWildcardPattern({ value: '*://a.example.com/*' }), aWildcardPattern()];
+    const group = aSiteGroup({ patterns: [a, b] });
+    expect(update(stateWith(group), group.id, b.id, wildcard('a.example.com'))).toEqual(
+      err('patternDuplicate'),
+    );
+  });
+
+  it('accepts saving a pattern as itself', () => {
+    const pattern = aWildcardPattern({ value: '*://example.com/*' });
+    const group = aSiteGroup({ patterns: [pattern] });
+    applied(update(stateWith(group), group.id, pattern.id, wildcard('Example.com')));
+  });
+
+  it('accepts the same pattern in an exclude list or another site group', () => {
+    const value = '*://example.com/*';
+    const group = aSiteGroup({ excludes: [aWildcardPattern({ value })] });
+    const other = aSiteGroup({ patterns: [aWildcardPattern({ value })] });
+    applied(add(stateWith(group, other), group.id, wildcard('example.com')));
+  });
+});
+
 describe('REQ-URL-009 broad patterns are never stored', () => {
   it.each(['*', '*.com', '*.co.uk', '<all_urls>', '*://*/*'])('refuses %j', (value) => {
     const group = aSiteGroup();
