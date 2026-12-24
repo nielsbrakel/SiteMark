@@ -31,7 +31,7 @@ export type ImportError =
   | { readonly code: RegexBudgetErrorCode };
 
 /** 1 MB (REQ-DATA-004), measured in UTF-8 bytes. */
-const MAX_BYTES = 1024 * 1024;
+export const IMPORT_MAX_BYTES = 1024 * 1024;
 /** A valid file nests 7 levels deep; anything past 32 is hostile (REQ-SEC-004). */
 const MAX_DEPTH = 32;
 
@@ -109,7 +109,7 @@ function readFile(json: unknown, steps?: MigrationSteps): ImportResult {
  * invalid file changes nothing.
  */
 export function parseImport(text: string, steps?: MigrationSteps): ImportResult {
-  if (!fitsUtf8Bytes(text, MAX_BYTES)) return err({ code: 'importTooLarge' });
+  if (!fitsUtf8Bytes(text, IMPORT_MAX_BYTES)) return err({ code: 'importTooLarge' });
   if (isNestedDeeperThan(text, MAX_DEPTH)) return err({ code: 'importTooDeep' });
   const json = parseJson(text);
   if (!json.ok) return json;
