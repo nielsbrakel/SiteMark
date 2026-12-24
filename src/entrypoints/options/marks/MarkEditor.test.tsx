@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SiteGroup } from '@/core/model/schema';
 import { anElementMark, aPageMark, aSiteGroup, aState } from '@/core/testing/builders';
 import { axeViolations } from '../../../../tests/unit/axe';
@@ -36,6 +36,26 @@ function type(control: HTMLElement, value: string) {
 }
 
 beforeEach(() => atHash(''));
+
+describe('REQ-OPT-003 opening a mark brings its editor into view', () => {
+  it('scrolls the editor into view and focuses its heading', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    await openAt(markHash(ribbon.id));
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(editor());
+    expect(document.activeElement).toBe(byRole('heading', { name: 'Edit mark' }, editor()));
+  });
+
+  it('opens the editor of a mark right after Add page mark', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    await openAt(groupHash());
+    fireEvent.click(byRole('button', { name: 'Add page mark' }));
+    await waitFor(() => expect(markTexts()).toHaveLength(3));
+    expect(await findRole('region', { name: 'Edit mark' })).toBeInTheDocument();
+    expect(location.hash).toMatch(new RegExp(`^${groupHash()}/marks/\\w{12}$`));
+  });
+});
 
 describe('REQ-OPT-003 the site group editor lists its marks', () => {
   it('shows each mark with its label or target and its effects', async () => {
