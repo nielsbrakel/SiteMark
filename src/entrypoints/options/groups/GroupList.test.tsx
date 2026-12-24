@@ -125,6 +125,20 @@ describe('REQ-GRP-001 delete a site group, with confirmation and 10 s undo', () 
     return opened;
   }
 
+  it('shows Delete site group and its confirmation as solid red danger buttons', async () => {
+    await openAt(`#/groups/${prod.id}`);
+    expect(deleteButton()).toHaveAttribute('data-variant', 'danger');
+    fireEvent.click(deleteButton());
+    expect(byRole('button', { name: 'Delete' }, dialog())).toHaveAttribute(
+      'data-variant',
+      'danger',
+    );
+    expect(byRole('button', { name: 'Cancel' }, dialog())).toHaveAttribute(
+      'data-variant',
+      'secondary',
+    );
+  });
+
   it('asks for confirmation first, and Cancel keeps the site group', async () => {
     const { background } = await openAt(`#/groups/${prod.id}`);
     fireEvent.click(deleteButton());

@@ -208,6 +208,25 @@ describe('REQ-OPT-005 reset everything, after a double confirmation', () => {
     fireEvent.click(byRole('button', { name: 'Reset everything' }, dialog()));
   }
 
+  it('shows Reset everything and its last step as solid red danger buttons', async () => {
+    await openData();
+    expect(byRole('button', { name: 'Reset everything' }, resetSection())).toHaveAttribute(
+      'data-variant',
+      'danger',
+    );
+    openDialog();
+    expect(byRole('button', { name: 'Continue' }, dialog())).toHaveAttribute(
+      'data-variant',
+      'primary',
+    );
+    fireEvent.click(byRole('button', { name: 'Continue' }, dialog()));
+    await waitFor(() => expect(dialog()).toHaveAccessibleName('Are you sure?'));
+    expect(byRole('button', { name: 'Reset everything' }, dialog())).toHaveAttribute(
+      'data-variant',
+      'danger',
+    );
+  });
+
   it('deletes every site group and setting once confirmed twice', async () => {
     const { background } = await openData();
     await confirmTwice();
