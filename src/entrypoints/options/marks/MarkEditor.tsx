@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Mark, MarkDraft, SiteGroup } from '@/core/model/schema';
 import { PREVIEW_ADDRESS, previewPlan } from '@/core/options/preview-plan';
 import { t } from '@/lib/i18n/browser-source';
@@ -26,6 +26,13 @@ export type MarkEditorProps = {
  */
 export function MarkEditor({ group, mark: stored, notify }: MarkEditorProps): ReactNode {
   const headingId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // Opening a mark (Edit, Add page mark, "More options…") brings its editor into view (WCAG 2.4.3).
+  useEffect(() => {
+    sectionRef.current?.scrollIntoView({ block: 'start' });
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
   const [unsaved, setUnsaved] = useState<Mark>();
   const mark = unsaved ?? stored;
   const plan = useMemo(() => previewPlan(group, mark), [group, mark]);
@@ -41,9 +48,11 @@ export function MarkEditor({ group, mark: stored, notify }: MarkEditorProps): Re
     if (refused) notify({ text: refused });
   };
   return (
-    <section className={styles.editor} aria-labelledby={headingId}>
+    <section ref={sectionRef} className={styles.editor} aria-labelledby={headingId}>
       <div className={styles.header}>
-        <h3 id={headingId}>{t('optionsEditMark')}</h3>
+        <h3 id={headingId} ref={headingRef} tabIndex={-1}>
+          {t('optionsEditMark')}
+        </h3>
         <a className="sm-link" href={groupHref(group.id)}>
           {t('optionsCloseMark')}
         </a>

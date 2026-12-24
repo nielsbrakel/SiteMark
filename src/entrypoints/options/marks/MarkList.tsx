@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useId } from 'react';
+import { Fragment, type ReactNode, useEffect, useId, useRef } from 'react';
 import type { Command } from '@/core/commands/command';
 import type { MarkId } from '@/core/ids';
 import type { Mark, SiteGroup } from '@/core/model/schema';
@@ -9,7 +9,7 @@ import { CloseIcon } from '@/ui/components/icons';
 import { HelpTip } from '@/ui/HelpTip';
 import { commandErrorText } from '../command-error';
 import type { Notify } from '../notify';
-import { hrefOf } from '../routes';
+import { hrefOf, navigate } from '../routes';
 import { sendTracked } from '../save-status';
 import { useCloseFocus } from '../use-close-focus';
 import { useRemovalFocus } from '../use-removal-focus';
@@ -51,8 +51,26 @@ export function MarkList({ group, notify, openMarkId, children }: MarkListProps)
     headingId,
   );
   useCloseFocus(openMarkId, focus.listRef);
-  const add = () =>
-    send({ type: 'addMark', groupId: group.id, mark: newPageMark(group.name) }, notify);
+  // The marks before Add page mark: the one that shows up after it opens its editor.
+  const before = useRef<ReadonlySet<MarkId> | undefined>(undefined);
+  useEffect(() => {
+    const added = group.marks.find((mark) => !before.current?.has(mark.id));
+    if (!before.current || !added) return;
+    before.current = undefined;
+    navigate({ page: 'mark', groupId: group.id, markId: added.id });
+  }, [group]);
+  const add = async () => {
+    before.current = new Set(group.marks.map((mark) => mark.id));
+    const result = await sendTracked({
+      type: 'addMark',
+      groupId: group.id,
+      mark: newPageMark(group.name),
+    });
+    if (!result.ok) {
+      before.current = undefined;
+      notify({ text: commandErrorText(result.error) });
+    }
+  };
   return (
     <section className={styles.marks} aria-labelledby={headingId}>
       <h3 id={headingId} tabIndex={-1}>
