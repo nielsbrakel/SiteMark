@@ -18,6 +18,14 @@ function siteGroupName(input: string): Result<string, SiteGroupErrorCode> {
   return name.length > 0 && name.length <= NAME_MAX ? ok(name) : err('siteGroupNameInvalid');
 }
 
+/** Whether another group (not `except`) has `name`, ignoring case. */
+function nameTaken(state: SiteMarkState, name: string, except?: SiteGroupId): boolean {
+  const wanted = name.toLowerCase();
+  return state.siteGroups.some(
+    (group) => group.id !== except && group.name.toLowerCase() === wanted,
+  );
+}
+
 function indexOf(state: SiteMarkState, id: SiteGroupId): number {
   return state.siteGroups.findIndex((group) => group.id === id);
 }
@@ -54,6 +62,7 @@ export function createSiteGroup(
 ): GroupResult {
   const name = siteGroupName(command.name);
   if (!name.ok) return name;
+  if (nameTaken(state, name.value)) return err('siteGroupNameTaken');
   return appendSiteGroup(state, {
     id: idGen.siteGroupId(),
     name: name.value,
@@ -70,7 +79,9 @@ export function renameSiteGroup(
 ): GroupResult {
   return updateGroup(state, id, (group) => {
     const cleaned = siteGroupName(name);
-    return cleaned.ok ? ok({ ...group, name: cleaned.value }) : cleaned;
+    if (!cleaned.ok) return cleaned;
+    if (nameTaken(state, cleaned.value, id)) return err('siteGroupNameTaken');
+    return ok({ ...group, name: cleaned.value });
   });
 }
 

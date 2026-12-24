@@ -29,6 +29,15 @@ function withList(group: SiteGroup, list: PatternList, items: UrlPattern[]): Sit
     : { ...group, excludes: items };
 }
 
+/** A pattern's identity apart from its ID: kind, value and, for a regex, its origins. */
+const keyOf = (pattern: UrlPattern): string =>
+  JSON.stringify([pattern.kind, pattern.value, pattern.kind === 'regex' ? pattern.origins : []]);
+
+/** Whether `list` holds the same pattern as `pattern` under another ID. */
+function hasOther(list: readonly UrlPattern[], pattern: UrlPattern): boolean {
+  return list.some((other) => other.id !== pattern.id && keyOf(other) === keyOf(pattern));
+}
+
 function indexIn(group: SiteGroup, list: PatternList, id: PatternId): number {
   return group[list].findIndex((pattern) => pattern.id === id);
 }
@@ -44,9 +53,9 @@ export function addToList(
     if (group[list].length >= MAX_GROUP_ITEMS) return err(LIMIT_CODE[list]);
     const pattern = normalizeUrlPattern(draft);
     if (!pattern.ok) return pattern;
-    return ok(
-      withList(group, list, [...group[list], storedPattern(idGen.patternId(), pattern.value)]),
-    );
+    const added = storedPattern(idGen.patternId(), pattern.value);
+    if (hasOther(group[list], added)) return err('patternDuplicate');
+    return ok(withList(group, list, [...group[list], added]));
   });
 }
 
@@ -62,9 +71,9 @@ export function updateInList(
     if (index < 0) return err('patternNotFound');
     const pattern = normalizeUrlPattern(draft);
     if (!pattern.ok) return pattern;
-    return ok(
-      withList(group, list, group[list].with(index, storedPattern(patternId, pattern.value))),
-    );
+    const edited = storedPattern(patternId, pattern.value);
+    if (hasOther(group[list], edited)) return err('patternDuplicate');
+    return ok(withList(group, list, group[list].with(index, edited)));
   });
 }
 

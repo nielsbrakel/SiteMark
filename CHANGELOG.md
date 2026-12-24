@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A URL pattern or exclude can't be added twice to the same list, and two site groups can't share a name (capitals don't count).
+
 ## 1.3.0
 
 - The toolbar icon now carries a small sticker: a green check where a site group is active, a grey dash where its marks are hidden or the group is switched off, and an amber exclamation mark when something can't be drawn fully. It replaces the text badge.
