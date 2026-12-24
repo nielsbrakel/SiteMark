@@ -33,6 +33,8 @@ const everyCode = {
   storageFailed: true,
   siteGroupNeedsPattern: true,
   siteGroupNameInvalid: true,
+  siteGroupNameTaken: true,
+  patternDuplicate: true,
   siteGroupLimitReached: true,
   patternLimitReached: true,
   excludeLimitReached: true,
