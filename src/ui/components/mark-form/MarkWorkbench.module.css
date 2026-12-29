@@ -115,7 +115,7 @@
   }
 
   .controls :is(button, input) {
-    scroll-margin-block-start: 300px;
+    scroll-margin-block-start: 360px;
   }
 }
 
@@ -147,5 +147,9 @@
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
+  }
+
+  .chip[aria-selected='true']::after {
+    background: Highlight;
   }
 }

@@ -842,10 +842,6 @@
     "message": "Markering bewerken",
     "description": "Heading of the mark editor."
   },
-  "optionsCloseMark": {
-    "message": "Sluiten",
-    "description": "Mark editor: link that closes the editor and goes back to the site group."
-  },
   "optionsBackToGroup": {
     "message": "Terug naar “$GROUP$”",
     "description": "Mark editor: accessible name of the link that closes the editor and goes back to the site group.",

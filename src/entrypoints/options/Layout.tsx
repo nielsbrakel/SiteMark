@@ -15,7 +15,7 @@ import type { Notify, OptionsToast } from './notify';
 import { PageNav } from './PageNav';
 import paneStyles from './Pane.module.css';
 import { createOfferRevoke, RevokeContext } from './patterns/revoke-prompt';
-import { selectedGroup } from './routes';
+import { openMark, selectedGroup } from './routes';
 import { SaveStatusText } from './SaveStatusText';
 import { Sidebar } from './Sidebar';
 import { LanguageControl } from './settings/LanguageControl';
@@ -44,7 +44,6 @@ type PaneProps = {
 function GroupPane({ route, state, group, notify, onAdded }: PaneProps): ReactNode {
   if (!group) return <p className={`sm-well ${paneStyles.pane}`}>{t('optionsNoGroups')}</p>;
   const index = state.siteGroups.indexOf(group);
-  const markId = route?.page === 'mark' ? route.markId : undefined;
   return (
     <GroupEditor
       key={group.id}
@@ -52,7 +51,7 @@ function GroupPane({ route, state, group, notify, onAdded }: PaneProps): ReactNo
       index={index}
       notify={notify}
       onAdded={onAdded}
-      markId={markId}
+      mark={openMark(route, group)}
     />
   );
 }
@@ -106,6 +105,7 @@ export function Layout({ state, isRecovered, route }: LayoutProps): ReactNode {
           selectedId={group?.id}
           onAdded={openNewGroup}
           notify={setToast}
+          hidden={openMark(route, group) !== undefined}
         />
         <main ref={pane.mainRef} className={styles.main}>
           {isRecovered && <UnreadableBanner notify={setToast} />}

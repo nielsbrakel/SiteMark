@@ -14,7 +14,7 @@
 
 /* Tall enough for the sample button on a phone, and for the whole shop beside the controls. */
 .mock {
-  --sm-preview-height: 250px;
+  --sm-preview-height: 230px;
 }
 
 @container (width >= 640px) {

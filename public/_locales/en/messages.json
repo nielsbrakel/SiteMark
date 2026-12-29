@@ -842,10 +842,6 @@
     "message": "Edit mark",
     "description": "Heading of the mark editor."
   },
-  "optionsCloseMark": {
-    "message": "Close",
-    "description": "Mark editor: link that closes the editor and goes back to the site group."
-  },
   "optionsBackToGroup": {
     "message": "Back to “$GROUP$”",
     "description": "Mark editor: accessible name of the link that closes the editor and goes back to the site group.",
