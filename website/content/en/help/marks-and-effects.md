@@ -23,7 +23,7 @@ An element mark can show an outline, a tint, stripes or a ribbon on one button, 
 
 ## Colors and text
 
-Pick one of four presets (red, amber, blue or slate, chosen to stay apart for color-blind eyes) or type your own hex color. The text color follows automatically, black or white, whichever reads better. Ribbons and banners always carry a text, so a mark never relies on color alone. The mark editor shows a live preview of every change.
+Pick one of four presets (red, amber, blue or slate, chosen to stay apart for color-blind eyes) or press the **+** beside them to type your own hex color. The text color follows automatically, black or white, whichever reads better. Ribbons and banners always carry a text, so a mark never relies on color alone. The mark editor shows a live preview of every change. Choose an effect there to see its settings and switch it on or off; a check shows which effects are on.
 
 ## When several site groups match
 
