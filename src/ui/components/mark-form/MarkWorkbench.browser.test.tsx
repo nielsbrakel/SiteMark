@@ -62,6 +62,16 @@ describe('REQ-OPT-003 REQ-MARK-013 the preview stays next to what you change', (
     expect(preview().bottom).toBeLessThanOrEqual(0);
   });
 
+  it('puts the settings in two columns when there is room, and in one when narrow (D-308)', async () => {
+    const text = () => box(byRole('textbox', { name: 'Ribbon text' }));
+    const corner = () => box(byRole('radiogroup', { name: 'Ribbon corner' }));
+    await open(1000, 800);
+    expect(corner().left).toBeGreaterThan(text().right);
+    cleanup();
+    await open(360, 740);
+    expect(corner().top).toBeGreaterThan(text().bottom);
+  });
+
   it('keeps the chips in place when the settings under them change', async () => {
     await open(1000, 800);
     const before = chips();

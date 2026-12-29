@@ -20,7 +20,8 @@ const RIBBON: PageEffects = { ribbon: { text: 'PROD', corner: 'top-right' } };
 const RED = '#c93a2e' as Hex;
 
 /** A host that keeps every change, like the options page and the playground do. */
-function Host({ color = RED, target = 'page', effects, spy }: Values & { readonly spy: Spy }) {
+function Host(props: Values & { readonly spy: Spy; readonly onRemove?: () => void }) {
+  const { color = RED, target = 'page', effects, spy, onRemove } = props;
   const [mark, setMark] = useState({ color, textColor: 'auto' as Hex | 'auto', effects });
   return (
     <TranslateContext
@@ -36,6 +37,8 @@ function Host({ color = RED, target = 'page', effects, spy }: Values & { readonl
           return undefined;
         }}
         preview={<p>preview</p>}
+        caption="what it marks"
+        {...(onRemove && { onRemove })}
       >
         <p>host controls</p>
       </MarkWorkbench>
@@ -137,6 +140,23 @@ describe('REQ-OPT-003 the Workbench shows one effect at a time (D-307)', () => {
     expect(spy.mock.calls).toEqual([
       [{ effects: { frame: { widthPx: 9 }, tint: { opacityPct: 8 } } }],
     ]);
+  });
+});
+
+describe('REQ-OPT-003 the preview says what the mark is, and can take it away (D-308)', () => {
+  it('shows the caption under the preview', () => {
+    const { container } = open({ effects: RIBBON });
+    expect(container.textContent).toMatch(/^preview\s*what it marks/);
+  });
+
+  it('has a Remove button only for a mark that can go', () => {
+    const onRemove = vi.fn();
+    const spy = vi.fn<Spy>();
+    const { rerender } = render(<Host effects={RIBBON} spy={spy} />);
+    expect(screen.queryByRole('button', { name: 'optionsRemove' })).toBeNull();
+    rerender(<Host effects={RIBBON} spy={spy} onRemove={onRemove} />);
+    fireEvent.click(byRole('button', { name: 'optionsRemove' }));
+    expect(onRemove).toHaveBeenCalledOnce();
   });
 });
 
