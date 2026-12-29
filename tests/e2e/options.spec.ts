@@ -52,6 +52,89 @@ test.describe('REQ-GRP-004 reorder site groups by drag and drop', () => {
   });
 });
 
+test.describe('REQ-OPT-003 the mark editor is easy to find and use (D-307)', () => {
+  const editor = (page: Page) => page.getByRole('region', { name: 'Edit mark' });
+  const chip = (page: Page, name: string) => editor(page).getByRole('tab', { name });
+
+  async function openGroup(context: BrowserContext, extensionId: string) {
+    const state = await seedGroups(context, extensionId, ['Production']);
+    const page = await context.newPage();
+    await page.goto(
+      `chrome-extension://${extensionId}/options.html#/groups/${state.siteGroups[0]?.id}`,
+    );
+    return page;
+  }
+
+  test('a mark opens with its preview, colors and effects in view, and saves what changes', {
+    tag: '@REQ-OPT-003',
+  }, async ({ context, extensionId }) => {
+    const page = await openGroup(context, extensionId);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.getByRole('link', { name: 'Edit “Page · Ribbon”' })).toBeInViewport();
+    await page.getByRole('link', { name: 'Edit “Page · Ribbon”' }).click();
+    for (const part of [
+      page.getByRole('figure', { name: 'Preview' }),
+      page.getByRole('radiogroup', { name: 'Color', exact: true }),
+      page.getByRole('tablist', { name: 'Effects' }),
+      page.getByRole('textbox', { name: 'Ribbon text' }),
+    ]) {
+      await expect(part).toBeInViewport({ ratio: 1 });
+    }
+    await chip(page, 'Frame').click();
+    await page.getByRole('switch', { name: 'Frame' }).click();
+    await expect
+      .poll(async () => (await storedState(page)).siteGroups[0]?.marks[0]?.effects)
+      .toEqual({ ribbon: { text: 'PRODUCTION', corner: 'top-right' }, frame: { widthPx: 4 } });
+  });
+
+  test('works from the keyboard: chips, switch, and back to the Edit link', {
+    tag: ['@REQ-OPT-003', '@REQ-A11Y-002'],
+  }, async ({ context, extensionId }) => {
+    const page = await openGroup(context, extensionId);
+    await page.getByRole('link', { name: 'Edit “Page · Ribbon”' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Edit mark' })).toBeFocused();
+    await expect(chip(page, 'Ribbon On')).toBeVisible();
+    await chip(page, 'Ribbon On').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(chip(page, 'Banner')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('switch', { name: 'Banner' })).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('textbox', { name: 'Banner text' })).toHaveValue('Production');
+    await page.getByRole('link', { name: 'Back to “Production”' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('link', { name: 'Edit “Page · Ribbon, Banner”' })).toBeFocused();
+  });
+
+  test('keeps the preview in view on a phone without covering the focused control', {
+    tag: ['@REQ-OPT-003', '@REQ-A11Y-012'],
+  }, async ({ context, extensionId }) => {
+    const page = await openGroup(context, extensionId);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.getByRole('link', { name: 'Edit “Page · Ribbon”' }).click();
+    const custom = page.getByRole('radio', { name: 'Custom' });
+    await expect(custom).toBeVisible();
+    await custom.scrollIntoViewIfNeeded();
+    const preview = page.getByRole('figure', { name: 'Preview' });
+    await expect(preview).toBeInViewport({ ratio: 1 });
+    // Tab back up through every control: none may stop under the preview (WCAG 2.4.11).
+    await custom.focus();
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Shift+Tab');
+      const covered = await page.evaluate(() => {
+        const focused = document.activeElement as HTMLElement;
+        const figure = document.querySelector('figure') as HTMLElement;
+        if (!focused.closest('section') || figure.contains(focused)) return false;
+        const { top, bottom } = focused.getBoundingClientRect();
+        const cover = figure.getBoundingClientRect();
+        return bottom > cover.top && top < cover.bottom;
+      });
+      expect(covered, `stop ${i + 1}`).toBe(false);
+    }
+  });
+});
+
 // ── Import (T-139) ────────────────────────────────────────────────────────────────────────────
 
 /** A site group that only the file has, on two sites the e2e build doesn't pre-grant. */

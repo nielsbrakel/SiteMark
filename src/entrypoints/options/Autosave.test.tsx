@@ -100,6 +100,7 @@ describe('REQ-OPT-006 changes save themselves, debounced, with a subtle Saved st
     const text = byLabel('Ribbon text');
     type(text, 'LIVE');
     fireEvent.blur(text);
+    fireEvent.click(byRole('tab', { name: 'Favicon' }));
     fireEvent.click(byRole('switch', { name: 'Favicon' }));
     await waitFor(() => expect(background.commands).toHaveLength(2));
     await waitFor(() =>

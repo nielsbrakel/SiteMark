@@ -21,10 +21,11 @@ async function openAt(hash: string, group: SiteGroup = prod) {
 
 const groupHash = (group: SiteGroup = prod) => `#/groups/${group.id}`;
 const markHash = (markId: string, group: SiteGroup = prod) => `${groupHash(group)}/marks/${markId}`;
-const markList = () => byRole('list', { name: 'Marks' });
+// The group's form is hidden, but still there, while a mark is open.
+const markList = () => byRole('list', { name: 'Marks', hidden: true });
 const markTexts = () =>
   within(markList())
-    .queryAllByRole('listitem')
+    .queryAllByRole('listitem', { hidden: true })
     .map((item) => item.querySelector('[data-summary]')?.textContent);
 const editor = () => byRole('region', { name: 'Edit mark' });
 const targetRadio = (name: 'Page' | 'Element') =>
@@ -57,10 +58,73 @@ describe('REQ-OPT-003 opening a mark brings its editor into view', () => {
   });
 });
 
+describe('REQ-OPT-003 REQ-OPT-002 an open mark takes the whole sheet (D-307)', () => {
+  const groupForm = () => screen.queryByRole('region', { name: 'Production site' });
+  const sidebar = () => screen.queryByRole('complementary', { name: 'Site groups' });
+  const goTo = (hash: string) =>
+    act(() => {
+      atHash(hash);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+
+  it('hides the site group form and the sidebar, and shows them again after it', async () => {
+    await openAt(groupHash());
+    expect(groupForm()).not.toBeNull();
+    goTo(markHash(ribbon.id));
+    expect(groupForm()).toBeNull();
+    expect(sidebar()).toBeNull();
+    goTo(groupHash());
+    expect(groupForm()).not.toBeNull();
+    expect(sidebar()).not.toBeNull();
+  });
+
+  it('shows the site group for a mark that no longer exists', async () => {
+    await openAt(markHash('mrk-missing0'));
+    expect(groupForm()).not.toBeNull();
+    expect(sidebar()).not.toBeNull();
+  });
+
+  it('keeps a pattern that is typed but not added while a mark is open', async () => {
+    await openAt(groupHash());
+    type(byLabel('URL pattern'), 'staging.example.com');
+    goTo(markHash(ribbon.id));
+    expect(groupForm()).toBeNull();
+    goTo(groupHash());
+    expect(byLabel('URL pattern')).toHaveValue('staging.example.com');
+  });
+
+  it('says which mark is open, with its selector out of reach of translators', async () => {
+    await openAt(markHash(outline.id));
+    const summary = editor().querySelector('[data-summary]');
+    expect(summary?.textContent ?? '').toBe('Element · #app · Outline');
+    expect(summary?.querySelector('[translate="no"]')?.textContent ?? '').toBe('#app');
+  });
+
+  it('lists the marks right under the name, before the URL patterns', async () => {
+    await openAt(groupHash());
+    const headings = within(byRole('main'))
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(headings.slice(0, 2)).toEqual(['Marks', 'URL patterns']);
+  });
+});
+
 describe('REQ-OPT-003 the site group editor lists its marks', () => {
   it('shows each mark with its label or target and its effects', async () => {
     await openAt(groupHash());
     expect(markTexts()).toEqual(['Prod ribbon · Page · Ribbon', 'Element · #app · Outline']);
+  });
+
+  it('shows each mark’s color as a dot, which its text never depends on', async () => {
+    await openAt(groupHash());
+    const colors = within(markList())
+      .getAllByRole('listitem')
+      .map((item) =>
+        item
+          .querySelector<HTMLElement>('[aria-hidden="true"]')
+          ?.style.getPropertyValue('--sm-chip-color'),
+      );
+    expect(colors).toEqual([ribbon.color, outline.color]);
   });
 
   it('links each mark to its editor', async () => {
@@ -128,7 +192,7 @@ describe('REQ-A11Y-002 REQ-OPT-003 focus stays in the mark list after a Remove (
 describe('REQ-A11Y-002 REQ-OPT-003 closing the mark editor keeps focus (WCAG 2.4.3)', () => {
   it("moves focus to the closed mark's Edit link", async () => {
     await openAt(markHash(outline.id));
-    const close = byRole('link', { name: 'Close' }, editor());
+    const close = byRole('link', { name: 'Back to “Production site”' }, editor());
     expect(close).toHaveAttribute('href', groupHash());
     close.focus();
     act(() => {
@@ -305,19 +369,20 @@ describe('REQ-MARK-011 text color: automatic black or white, or custom', () => {
 });
 
 describe('REQ-OPT-003 REQ-MARK-014 effect controls for the mark’s target', () => {
-  const effects = () => byRole('group', { name: 'Effects' }, editor());
-  const toggle = (name: string) => byRole('switch', { name }, effects());
-  const toggleNames = () =>
-    within(effects())
-      .getAllByRole('switch')
-      .map((box) => box.closest('span')?.querySelector('label')?.textContent);
+  const chip = (name: string) => byRole('tab', { name: new RegExp(`^${name}( On)?$`) }, editor());
+  const settings = () => byRole('tabpanel', undefined, editor());
+  const toggle = (name: string) => byRole('switch', { name }, settings());
+  const chipNames = () =>
+    within(byRole('tablist', { name: 'Effects' }, editor()))
+      .getAllByRole('tab')
+      .map((tab) => tab.textContent);
   const lastEffects = (background: { commands: readonly unknown[] }) =>
     (background.commands.at(-1) as { mark?: { effects?: unknown } }).mark?.effects;
 
   it('offers only the effects a page mark can have', async () => {
     await openAt(markHash(ribbon.id));
-    expect(toggleNames()).toEqual([
-      'Ribbon',
+    expect(chipNames()).toEqual([
+      'Ribbon On',
       'Banner',
       'Frame',
       'Tint',
@@ -330,30 +395,34 @@ describe('REQ-OPT-003 REQ-MARK-014 effect controls for the mark’s target', () 
 
   it('offers only the effects an element mark can have', async () => {
     await openAt(markHash(outline.id));
-    expect(toggleNames()).toEqual(['Ribbon', 'Outline', 'Pulse', 'Tint', 'Stripes']);
+    expect(chipNames()).toEqual(['Ribbon', 'Outline On', 'Tint', 'Stripes']);
   });
 
   it('shows which effects are on and keeps the last one on', async () => {
     await openAt(markHash(ribbon.id));
     expect(toggle('Ribbon')).toBeChecked();
     expect(toggle('Ribbon')).toBeDisabled();
+    fireEvent.click(chip('Frame'));
     expect(toggle('Frame')).not.toBeChecked();
   });
 
   it('says why the last effect can’t be turned off (WCAG 1.3.1)', async () => {
     await openAt(markHash(ribbon.id));
     expect(toggle('Ribbon')).toHaveAccessibleDescription('A mark needs at least one effect.');
+    fireEvent.click(chip('Frame'));
     expect(toggle('Frame')).not.toHaveAccessibleDescription();
   });
 
   it('turns an effect on with its defaults and shows its settings', async () => {
     const { background } = await openAt(markHash(ribbon.id));
+    fireEvent.click(chip('Frame'));
     fireEvent.click(toggle('Frame'));
     await waitFor(() => expect(toggle('Frame')).toBeChecked());
     expect(lastEffects(background)).toEqual({ ...ribbon.effects, frame: { widthPx: 4 } });
-    const width = byRole('slider', { name: 'Frame width' }, effects());
+    const width = byRole('slider', { name: 'Frame width' }, settings());
     expect(width).toHaveAttribute('min', '2');
     expect(width).toHaveAttribute('max', '16');
+    fireEvent.click(chip('Ribbon'));
     expect(toggle('Ribbon')).toBeEnabled();
   });
 
@@ -363,6 +432,7 @@ describe('REQ-OPT-003 REQ-MARK-014 effect controls for the mark’s target', () 
     });
     const group = aSiteGroup({ name: 'Both', marks: [both] });
     const { background } = await openAt(markHash(both.id, group), group);
+    fireEvent.click(chip('Frame'));
     fireEvent.click(toggle('Frame'));
     await waitFor(() => expect(toggle('Frame')).not.toBeChecked());
     expect(lastEffects(background)).toEqual({ ribbon: { text: 'PROD', corner: 'top-left' } });
@@ -373,7 +443,7 @@ describe('REQ-OPT-003 REQ-MARK-014 effect controls for the mark’s target', () 
     const tintedElement = anElementMark({ effects: { tint: { opacityPct: 30 } } });
     const group = aSiteGroup({ name: 'Tints', marks: [tinted, tintedElement] });
     const { background } = await openAt(markHash(tinted.id, group), group);
-    const slider = () => byRole('slider', { name: 'Tint opacity' }, effects());
+    const slider = () => byRole('slider', { name: 'Tint opacity' }, settings());
     expect([slider().getAttribute('min'), slider().getAttribute('max')]).toEqual(['3', '15']);
     fireEvent.change(slider(), { target: { value: '12' } });
     await waitFor(() => expect(lastEffects(background)).toEqual({ tint: { opacityPct: 12 } }));
@@ -385,7 +455,7 @@ describe('REQ-OPT-003 REQ-MARK-014 effect controls for the mark’s target', () 
 
   it('saves a ribbon corner', async () => {
     const { background } = await openAt(markHash(ribbon.id));
-    const corners = byRole('radiogroup', { name: 'Ribbon corner' }, effects());
+    const corners = byRole('radiogroup', { name: 'Ribbon corner' }, settings());
     fireEvent.click(byRole('radio', { name: 'Bottom left' }, corners));
     await waitFor(() =>
       expect(lastEffects(background)).toEqual({ ribbon: { text: 'PROD', corner: 'bottom-left' } }),

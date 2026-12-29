@@ -60,8 +60,8 @@ describe('REQ-I18N-003 the options page shows user content as typed, never trans
     expect(names).toEqual(['popupMarkThisSite', '__MSG_extName__']);
   });
 
-  it('shows the group name, patterns, marks and texts literally in the editor', async () => {
-    await openAt(`#/groups/${named.id}/marks/${asKey.id}`);
+  it('shows the group name, patterns, marks and texts literally in the editors', async () => {
+    await openAt(`#/groups/${named.id}`);
     expect(within(pane()).getByRole('heading', { level: 2 }).textContent).toMatch(
       /^popupMarkThisSite$/,
     );
@@ -71,7 +71,17 @@ describe('REQ-I18N-003 the options page shows user content as typed, never trans
       .getAllByRole('listitem')
       .map((item) => item.querySelector('[data-summary]')?.textContent);
     expect(marks).toEqual(['optionsDelete · Page · Ribbon', 'Element · #optionsEdit · Outline']);
-    expect(byLabel('Ribbon text', pane())).toHaveValue('popupTitle');
+  });
+
+  it('shows the group name and the mark’s texts literally in the mark editor', async () => {
+    await openAt(`#/groups/${named.id}/marks/${asKey.id}`);
+    const editor = byRole('region', { name: 'Edit mark' });
+    expect(byRole('link', { name: 'Back to “popupMarkThisSite”' }, editor).textContent).toContain(
+      'popupMarkThisSite',
+    );
+    expect(byLabel('Ribbon text', editor)).toHaveValue('popupTitle');
+    expectUntranslated('popupMarkThisSite', editor);
+    expectUntranslated('optionsDelete', editor);
   });
 
   it('keeps page translators away from names, patterns, labels and selectors', async () => {
