@@ -23,7 +23,7 @@ Een elementmarkering kan een omlijning, een tint, strepen of een lint tonen op Ã
 
 ## Kleuren en tekst
 
-Kies een van de vier voorinstellingen (rood, amber, blauw of leisteen, gekozen om ook voor kleurenblinden te verschillen) of typ je eigen hexkleur. De tekstkleur volgt vanzelf: zwart of wit, wat het best leesbaar is. Linten en banners hebben altijd een tekst, zodat een markering nooit alleen op kleur leunt. De markeringseditor toont een live voorbeeld van elke wijziging.
+Kies een van de vier voorinstellingen (rood, amber, blauw of leisteen, gekozen om ook voor kleurenblinden te verschillen) of druk op de **+** ernaast en typ je eigen hexkleur. De tekstkleur volgt vanzelf: zwart of wit, wat het best leesbaar is. Linten en banners hebben altijd een tekst, zodat een markering nooit alleen op kleur leunt. De markeringseditor toont een live voorbeeld van elke wijziging. Kies daar een effect om de instellingen te zien en het aan of uit te zetten; een vinkje toont welke effecten aan staan.
 
 ## Als meerdere sitegroepen passen
 

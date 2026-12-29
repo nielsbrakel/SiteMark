@@ -7,7 +7,9 @@
 - A URL pattern or exclude can't be added twice to the same list, and two site groups can't share a name (capitals don't count).
 - Choosing an export file over 1 MB now says the file is too large, instead of "couldn't save this change".
 - The picker's key hint disappears once you have chosen an element, so it no longer covers the top of the page.
-- In the settings page, opening a mark (Edit, or right after Add page mark) scrolls its editor into view and puts the keyboard focus on it.
+- The mark editor is new, and the same on the website's playground. In the settings page a mark opens on its own sheet, at the top, with a link back to its site group. The live preview stays in view beside the settings, and you change one effect at a time instead of scrolling through all of them.
+- A site group lists its marks right under its name, each with a dot in its own color.
+- Your own hex color sits behind a + next to the four presets.
 
 ## 1.3.0
 
