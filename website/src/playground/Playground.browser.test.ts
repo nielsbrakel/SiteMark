@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { presetColor } from '@/core/model/presets';
+import { byRole } from '../../../tests/unit/queries';
 import { createWebsiteTranslator, loadCatalogs, type WebsiteTranslator } from '../i18n/website-t';
 import { Playground } from './Playground';
 
@@ -29,8 +30,12 @@ const rgb = (hex: string) => {
 };
 
 const band = () => marks().querySelector<HTMLElement>('.sm-ribbon__band');
-const flip = (name: string) =>
-  fireEvent.click(screen.getAllByRole('switch', { name })[0] as HTMLElement);
+const flip = (name: string) => fireEvent.click(byRole('switch', { name }));
+/** Chooses the effect's chip and flips its switch. */
+const flipEffect = (name: string) => {
+  fireEvent.click(byRole('tab', { name: new RegExp(`^${name}( On)?$`) }));
+  flip(name);
+};
 const shown = () =>
   document.querySelector('[data-marker-host]')?.shadowRoot?.querySelector('.sm-view');
 
@@ -58,7 +63,7 @@ describe('REQ-PLAY-002 the extension draws the playground marks in the mock brow
 
   it('draws every page effect the mark editor offers', () => {
     render(createElement(Playground, { t: en.t }));
-    for (const name of ['Banner', 'Frame', 'Tint', 'Stripes', 'Watermark']) flip(name);
+    for (const name of ['Banner', 'Frame', 'Tint', 'Stripes', 'Watermark']) flipEffect(name);
     for (const selector of ['.sm-ribbon', '.sm-banner', '.sm-frame', '.sm-tint', '.sm-stripes']) {
       expect(marks().querySelector(selector), selector).not.toBeNull();
     }
@@ -78,8 +83,8 @@ describe('REQ-PLAY-002 the extension draws the playground marks in the mock brow
     expect(outline?.bottom).toBeGreaterThanOrEqual(button.bottom);
     flip('Also mark the Delete customer button');
     expect(marks().querySelector('.sm-outline')).toBeNull();
-    flip('Frame');
-    fireEvent.click(screen.getAllByRole('switch', { name: 'Ribbon' })[0] as HTMLElement);
+    flipEffect('Frame');
+    flipEffect('Ribbon');
     expect(band()).toBeNull();
     expect(marks().querySelector('.sm-frame')).not.toBeNull();
   });
