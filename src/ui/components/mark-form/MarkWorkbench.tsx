@@ -60,7 +60,7 @@ export function MarkWorkbench<T extends TargetKind>({
           {preview}
           {(caption || onRemove) && (
             <div className={styles.caption}>
-              <p>{caption}</p>
+              {caption && <p>{caption}</p>}
               {onRemove && (
                 <Button variant="quiet" icon={<CloseIcon />} onClick={onRemove}>
                   {t('optionsRemove')}
@@ -75,7 +75,6 @@ export function MarkWorkbench<T extends TargetKind>({
             {children}
           </div>
           <EffectTabs
-            key={target}
             target={target}
             effects={effects}
             groupName={groupName}

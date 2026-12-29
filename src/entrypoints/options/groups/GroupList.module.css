@@ -55,8 +55,8 @@
 }
 
 /* The Move buttons of a group that isn't open stay out of the way until it is hovered or focused. They
-   keep their place, and assistive technology and touch screens always have them (REQ-A11Y-010). */
-@media (hover: hover) {
+   keep their place, assistive technology always has them, and so does a device with a touch screen (REQ-A11Y-010). */
+@media (hover: hover) and (not (any-pointer: coarse)) {
   .row:not(:hover, :focus-within, :has([aria-current='page'])) button {
     opacity: 0;
   }
