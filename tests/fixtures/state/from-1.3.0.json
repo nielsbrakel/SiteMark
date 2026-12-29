@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "revision": 14,
+  "siteGroups": [
+    {
+      "id": "Id-iLBT38i5q",
+      "name": "Production",
+      "enabled": true,
+      "patterns": [
+        {
+          "id": "ZV28DKlVhhj1",
+          "kind": "wildcard",
+          "value": "*://prod.sitemark.test/*"
+        }
+      ],
+      "excludes": [],
+      "marks": [
+        {
+          "id": "VebJzzasDJk-",
+          "enabled": true,
+          "color": "#7d5400",
+          "textColor": "auto",
+          "target": {
+            "kind": "element",
+            "selector": "h1"
+          },
+          "effects": {
+            "outline": {
+              "widthPx": 3,
+              "style": "dashed",
+              "pulse": false
+            }
+          }
+        },
+        {
+          "id": "lSktJBwI0KYw",
+          "enabled": true,
+          "color": "#c93a2e",
+          "textColor": "auto",
+          "target": {
+            "kind": "page"
+          },
+          "effects": {
+            "ribbon": {
+              "text": "PROD",
+              "corner": "top-right"
+            }
+          }
+        },
+        {
+          "id": "XTKr0PJVw80A",
+          "enabled": true,
+          "color": "#1f6feb",
+          "textColor": "auto",
+          "target": {
+            "kind": "page"
+          },
+          "effects": {
+            "ribbon": {
+              "text": "EU",
+              "corner": "bottom-left"
+            },
+            "frame": {
+              "widthPx": 6
+            }
+          }
+        },
+        {
+          "id": "E4W2lWK09fuO",
+          "enabled": true,
+          "color": "#f4a300",
+          "textColor": "auto",
+          "target": {
+            "kind": "page"
+          },
+          "effects": {
+            "banner": {
+              "text": "Careful",
+              "edge": "top",
+              "size": "compact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "qvnxKVfEMhnL",
+      "name": "Elements only",
+      "enabled": true,
+      "patterns": [
+        {
+          "id": "dmszFHKA7EwV",
+          "kind": "wildcard",
+          "value": "*://test.sitemark.test/*"
+        }
+      ],
+      "excludes": [],
+      "marks": [
+        {
+          "id": "b9WpBtZH6v6Z",
+          "enabled": true,
+          "color": "#1f6feb",
+          "textColor": "auto",
+          "target": {
+            "kind": "element",
+            "selector": "#delete"
+          },
+          "effects": {
+            "tint": {
+              "opacityPct": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "OpAh0W-CEzeP",
+      "name": "No marks",
+      "enabled": true,
+      "patterns": [
+        {
+          "id": "uHVClhJuev-v",
+          "kind": "wildcard",
+          "value": "*://empty.sitemark.test/*"
+        }
+      ],
+      "excludes": [],
+      "marks": []
+    }
+  ],
+  "settings": {
+    "theme": "system"
+  }
+}

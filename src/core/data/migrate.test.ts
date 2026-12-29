@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import corruptFixture from '../../../tests/fixtures/state/corrupt.json';
+import from130Fixture from '../../../tests/fixtures/state/from-1.3.0.json';
 import newerFixture from '../../../tests/fixtures/state/newer.json';
 import v1Fixture from '../../../tests/fixtures/state/v1.json';
 import type { SchemaIssue } from '../model/schema';
@@ -36,6 +37,14 @@ describe('REQ-DATA-002 migrate(): one pipeline for stored state and imports', ()
     expect(migrate(untrusted(v1Fixture))).toEqual({
       ok: true,
       value: { state: v1Fixture, fromVersion: 1 },
+    });
+  });
+
+  // Several page marks in one group, which the options page no longer adds (D-308) but keeps.
+  it('reads what version 1.3.0 stored as it is (tests/fixtures/state/from-1.3.0.json)', () => {
+    expect(migrate(untrusted(from130Fixture))).toEqual({
+      ok: true,
+      value: { state: from130Fixture, fromVersion: 1 },
     });
   });
 
