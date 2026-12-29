@@ -20,14 +20,19 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-const effects = () => screen.getAllByRole('group', { name: 'Effects' });
-const switchNames = (group: HTMLElement) =>
-  within(group)
-    .getAllByRole('switch')
-    .map((control) => control.closest('span')?.querySelector('label')?.textContent);
+const chips = () =>
+  within(byRole('tablist', { name: 'Effects' }))
+    .getAllByRole('tab')
+    .map((tab) => tab.textContent?.replace(' On', ''));
+const choose = (effect: string) =>
+  fireEvent.click(byRole('tab', { name: new RegExp(`^${effect}( On)?$`) }));
+const flip = (name: string) => fireEvent.click(byRole('switch', { name }));
+const target = (name: 'Page' | 'Element') =>
+  byRole('radio', { name }, byRole('radiogroup', { name: 'Target' }));
+const BUTTON_SWITCH = 'Also mark the Delete customer button';
 const status = () => screen.getByText(/^The page shows/).textContent;
 
-describe('REQ-PLAY-001 the playground is the options page’s mark form next to a mock browser', () => {
+describe('REQ-PLAY-001 the playground is the options page’s mark editor around a mock browser', () => {
   it('offers the same colors, text color and page effects as the mark editor', () => {
     render(<Playground t={en.t} />);
     const swatches = within(screen.getByRole('radiogroup', { name: 'Color' }));
@@ -36,7 +41,7 @@ describe('REQ-PLAY-001 the playground is the options page’s mark form next to 
     );
     expect(screen.getByRole('radio', { name: 'Red' }).getAttribute('aria-checked')).toBe('true');
     expect(screen.getByRole('radiogroup', { name: 'Text color' })).toBeInTheDocument();
-    expect(switchNames(effects()[0] as HTMLElement)).toEqual([
+    expect(chips()).toEqual([
       'Ribbon',
       'Banner',
       'Frame',
@@ -48,30 +53,52 @@ describe('REQ-PLAY-001 the playground is the options page’s mark form next to 
     ]);
   });
 
-  it('starts with the ribbon, which stays on as the last effect, and shows settings for what is on', () => {
+  it('starts with the ribbon, which stays on as the last effect, and shows one effect’s settings', () => {
     render(<Playground t={en.t} />);
-    const ribbon = () =>
-      within(effects()[0] as HTMLElement).getByRole('switch', { name: 'Ribbon' });
-    expect(ribbon()).toHaveProperty('disabled', true);
-    expect(screen.getByRole('textbox', { name: 'Ribbon text' })).toHaveProperty('value', 'PROD');
+    expect(byRole('tabpanel')).toHaveAccessibleName('Ribbon On');
+    expect(byRole('switch', { name: 'Ribbon' })).toBeDisabled();
+    expect(byLabel('Ribbon text')).toHaveValue('PROD');
+    choose('Frame');
     expect(screen.queryByRole('slider', { name: 'Frame width' })).toBeNull();
-    fireEvent.click(screen.getByRole('switch', { name: 'Frame' }));
-    expect(screen.getByRole('slider', { name: 'Frame width' })).toBeInTheDocument();
-    expect(ribbon()).toHaveProperty('disabled', false);
+    flip('Frame');
+    expect(byRole('slider', { name: 'Frame width' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Ribbon text')).toBeNull();
+    choose('Ribbon');
+    expect(byRole('switch', { name: 'Ribbon' })).toBeEnabled();
   });
 
-  it('leaves the sample button unmarked until asked, then offers the effects an element can have', () => {
+  it('leaves the sample button unmarked until asked, then edits its mark', () => {
     render(<Playground t={en.t} />);
-    expect(effects()).toHaveLength(1);
-    fireEvent.click(screen.getByRole('switch', { name: 'Also mark the Delete customer button' }));
-    expect(effects()).toHaveLength(2);
-    expect(switchNames(effects()[1] as HTMLElement)).toEqual([
-      'Ribbon',
-      'Outline',
-      'Pulse',
-      'Tint',
-      'Stripes',
-    ]);
+    expect(screen.queryByRole('radiogroup', { name: 'Target' })).toBeNull();
+    flip(BUTTON_SWITCH);
+    expect(target('Element')).toHaveAttribute('aria-checked', 'true');
+    expect(chips()).toEqual(['Ribbon', 'Outline', 'Tint', 'Stripes']);
+    expect(byRole('slider', { name: 'Outline width' })).toBeInTheDocument();
+  });
+
+  it('switches between the page mark and the button mark, and keeps both', () => {
+    render(<Playground t={en.t} />);
+    flip(BUTTON_SWITCH);
+    choose('Tint');
+    flip('Tint');
+    fireEvent.click(target('Page'));
+    expect(chips()).toContain('Watermark');
+    expect(byLabel('Ribbon text')).toHaveValue('PROD');
+    expect(status()).toBe(
+      'The page shows ribbon in red. The Delete customer button has outline, tint.',
+    );
+    fireEvent.click(target('Element'));
+    expect(byRole('slider', { name: 'Outline width' })).toBeInTheDocument();
+  });
+
+  it('goes back to the page mark when the button’s mark is turned off', () => {
+    render(<Playground t={en.t} />);
+    flip(BUTTON_SWITCH);
+    expect(chips()).toContain('Outline');
+    flip(BUTTON_SWITCH);
+    expect(screen.queryByRole('radiogroup', { name: 'Target' })).toBeNull();
+    expect(chips()).toContain('Watermark');
+    expect(status()).toBe('The page shows ribbon in red.');
   });
 
   it('has a SiteMark switch that turns every mark off and on, like the extension does for a page', () => {
@@ -135,10 +162,11 @@ describe('REQ-PLAY-005 the playground is accessible', () => {
   it('has no axe violations with every effect on and a field showing an error', async () => {
     const { container } = render(<Playground t={en.t} />);
     for (const name of ['Banner', 'Frame', 'Tint', 'Stripes', 'Watermark', 'Title prefix']) {
-      fireEvent.click(screen.getAllByRole('switch', { name })[0] as HTMLElement);
+      choose(name);
+      flip(name);
+      expect(await axeViolations(container), name).toEqual([]);
     }
-    fireEvent.click(screen.getByRole('switch', { name: 'Also mark the Delete customer button' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Outline' }));
+    flip(BUTTON_SWITCH);
     fireEvent.click(byRole('button', { name: 'More colors' }));
     const hex = byLabel('Custom color');
     fireEvent.change(hex, { target: { value: 'nope' } });
@@ -150,9 +178,10 @@ describe('REQ-PLAY-005 the playground is accessible', () => {
     render(<Playground t={en.t} />);
     expect(status()).toBe('The page shows ribbon in red.');
     fireEvent.click(screen.getByRole('radio', { name: 'Slate' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Frame' }));
+    choose('Frame');
+    flip('Frame');
     expect(status()).toBe('The page shows ribbon, frame in slate.');
-    fireEvent.click(screen.getByRole('switch', { name: 'Also mark the Delete customer button' }));
+    flip(BUTTON_SWITCH);
     expect(status()).toBe(
       'The page shows ribbon, frame in slate. The Delete customer button has outline.',
     );
