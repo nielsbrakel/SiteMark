@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SiteGroup } from '@/core/model/schema';
+import type { Hex, SiteGroup } from '@/core/model/schema';
 import { anElementMark, aPageMark, aSiteGroup, aState } from '@/core/testing/builders';
 import { axeViolations } from '../../../../tests/unit/axe';
 import { atHash, optionsBackground } from '../../../../tests/unit/options-background';
@@ -21,16 +21,22 @@ async function openAt(hash: string, group: SiteGroup = prod) {
 
 const groupHash = (group: SiteGroup = prod) => `#/groups/${group.id}`;
 const markHash = (markId: string, group: SiteGroup = prod) => `${groupHash(group)}/marks/${markId}`;
-// The group's form is hidden, but still there, while a mark is open.
-const markList = () => byRole('list', { name: 'Marks', hidden: true });
-const markTexts = () =>
-  within(markList())
-    .queryAllByRole('listitem', { hidden: true })
-    .map((item) => item.querySelector('[data-summary]')?.textContent);
-const editor = () => byRole('region', { name: 'Edit mark' });
-const targetRadio = (name: 'Page' | 'Element') =>
-  byRole('radio', { name }, byRole('radiogroup', { name: 'Target' }, editor()));
+const marks = () => byRole('region', { name: 'Marks' });
+const cards = () => {
+  const list = within(marks()).queryByRole('tablist', { name: 'Marks' });
+  return list ? within(list).getAllByRole('tab') : [];
+};
+const cardTexts = () => cards().map((card) => card.textContent);
+const card = (name: RegExp) => byRole('tab', { name }, marks());
+/** The open mark's panel; the chosen effect's settings are a tab panel inside it. */
+const editor = () => {
+  const panel = marks().querySelector<HTMLElement>('[role="tabpanel"]');
+  expect(panel, 'an open mark').not.toBeNull();
+  return panel as HTMLElement;
+};
+const caption = () => editor().querySelector('[data-summary]')?.textContent ?? '';
 const selectorField = () => byLabel('CSS selector', editor());
+const addWholePage = () => screen.queryByRole('button', { name: 'Mark the whole page' });
 
 function type(control: HTMLElement, value: string) {
   fireEvent.change(control, { target: { value } });
@@ -38,112 +44,75 @@ function type(control: HTMLElement, value: string) {
 
 beforeEach(() => atHash(''));
 
-describe('REQ-OPT-003 opening a mark brings its editor into view', () => {
-  it('scrolls the editor into view and focuses its heading', async () => {
+describe('REQ-OPT-003 REQ-OPT-002 the marks are cards on the site group’s page (D-308)', () => {
+  it('opens the first mark at once, without moving focus or the page', async () => {
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
-    await openAt(markHash(ribbon.id));
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(scrollIntoView.mock.contexts[0]).toBe(editor());
-    expect(document.activeElement).toBe(byRole('heading', { name: 'Edit mark' }, editor()));
-  });
-
-  it('opens the editor of a mark right after Add page mark', async () => {
-    Element.prototype.scrollIntoView = vi.fn();
     await openAt(groupHash());
-    fireEvent.click(byRole('button', { name: 'Add page mark' }));
-    await waitFor(() => expect(markTexts()).toHaveLength(3));
-    expect(await findRole('region', { name: 'Edit mark' })).toBeInTheDocument();
-    expect(location.hash).toMatch(new RegExp(`^${groupHash()}/marks/\\w{12}$`));
-  });
-});
-
-describe('REQ-OPT-003 REQ-OPT-002 an open mark takes the whole sheet (D-307)', () => {
-  const groupForm = () => screen.queryByRole('region', { name: 'Production site' });
-  const sidebar = () => screen.queryByRole('complementary', { name: 'Site groups' });
-  const goTo = (hash: string) =>
-    act(() => {
-      atHash(hash);
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-    });
-
-  it('hides the site group form and the sidebar, and shows them again after it', async () => {
-    await openAt(groupHash());
-    expect(groupForm()).not.toBeNull();
-    goTo(markHash(ribbon.id));
-    expect(groupForm()).toBeNull();
-    expect(sidebar()).toBeNull();
-    goTo(groupHash());
-    expect(groupForm()).not.toBeNull();
-    expect(sidebar()).not.toBeNull();
+    expect(cardTexts()).toEqual(['Prod ribbonRibbon', '#appOutline']);
+    expect(card(/^Prod ribbon/)).toHaveAttribute('aria-selected', 'true');
+    expect(byLabel('Ribbon text', editor())).toHaveValue('PROD');
+    expect(document.body).toHaveFocus();
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('shows the site group for a mark that no longer exists', async () => {
-    await openAt(markHash('mrk-missing0'));
-    expect(groupForm()).not.toBeNull();
-    expect(sidebar()).not.toBeNull();
+  it('brings the marks into view for a link to one mark, like the picker’s More options', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    await openAt(markHash(outline.id));
+    expect(card(/^#app/)).toHaveAttribute('aria-selected', 'true');
+    expect(scrollIntoView.mock.contexts).toEqual([marks()]);
   });
 
-  it('keeps a pattern that is typed but not added while a mark is open', async () => {
+  it('opens the mark of the chosen card in place, with its own link', async () => {
     await openAt(groupHash());
     type(byLabel('URL pattern'), 'staging.example.com');
-    goTo(markHash(ribbon.id));
-    expect(groupForm()).toBeNull();
-    goTo(groupHash());
+    fireEvent.click(card(/^#app/));
+    await waitFor(() => expect(caption()).toBe('Element · #app · Outline'));
+    expect(location.hash).toBe(markHash(outline.id));
     expect(byLabel('URL pattern')).toHaveValue('staging.example.com');
+    expect(byRole('complementary', { name: 'Site groups' })).toBeInTheDocument();
   });
 
-  it('says which mark is open, with its selector out of reach of translators', async () => {
-    await openAt(markHash(outline.id));
-    const summary = editor().querySelector('[data-summary]');
-    expect(summary?.textContent ?? '').toBe('Element · #app · Outline');
-    expect(summary?.querySelector('[translate="no"]')?.textContent ?? '').toBe('#app');
+  it('opens the first mark for a link to a mark that no longer exists', async () => {
+    await openAt(markHash('mrk-missing0'));
+    expect(card(/^Prod ribbon/)).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('lists the marks right under the name, before the URL patterns', async () => {
-    await openAt(groupHash());
+  it('puts the mark for the whole page first, and the marks before the URL patterns', async () => {
+    const group = aSiteGroup({ name: 'Other order', marks: [outline, aPageMark()] });
+    await openAt(groupHash(group), group);
+    expect(cardTexts()).toEqual(['Whole pageRibbon', '#appOutline']);
     const headings = within(byRole('main'))
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent);
     expect(headings.slice(0, 2)).toEqual(['Marks', 'URL patterns']);
   });
+
+  it('has no axe violations', async () => {
+    const { container } = await openAt(markHash(outline.id));
+    editor();
+    expect(await axeViolations(container)).toEqual([]);
+  });
 });
 
-describe('REQ-OPT-003 the site group editor lists its marks', () => {
-  it('shows each mark with its label or target and its effects', async () => {
-    await openAt(groupHash());
-    expect(markTexts()).toEqual(['Prod ribbon · Page · Ribbon', 'Element · #app · Outline']);
-  });
+describe('REQ-OPT-003 one mark for the whole page, and one per element (D-308)', () => {
+  const elementsOnly = aSiteGroup({ name: 'Production site', marks: [outline] });
+  const newSelector = () => byLabel('CSS selector', byRole('form', { name: 'Add element' }));
+  const addElement = (selector: string) => {
+    type(newSelector(), selector);
+    fireEvent.submit(newSelector());
+  };
 
-  it('shows each mark’s color as a dot, which its text never depends on', async () => {
-    await openAt(groupHash());
-    const colors = within(markList())
-      .getAllByRole('listitem')
-      .map((item) =>
-        item
-          .querySelector<HTMLElement>('[aria-hidden="true"]')
-          ?.style.getPropertyValue('--sm-chip-color'),
-      );
-    expect(colors).toEqual([ribbon.color, outline.color]);
-  });
-
-  it('links each mark to its editor', async () => {
-    await openAt(groupHash());
-    const [first] = within(markList()).getAllByRole('listitem');
-    expect(byRole('link', { name: 'Edit “Prod ribbon · Page · Ribbon”' }, first)).toHaveAttribute(
-      'href',
-      markHash(ribbon.id),
-    );
-  });
-
-  it('adds a page mark: a red ribbon with the site group name', async () => {
-    const { background } = await openAt(groupHash());
-    fireEvent.click(byRole('button', { name: 'Add page mark' }));
-    await waitFor(() => expect(markTexts()).toHaveLength(3));
+  it('marks the whole page with a red ribbon, and opens that mark', async () => {
+    const { background } = await openAt(groupHash(elementsOnly), elementsOnly);
+    expect(addWholePage()).not.toBeNull();
+    fireEvent.click(addWholePage() as HTMLElement);
+    await waitFor(() => expect(cardTexts()).toEqual(['Whole pageRibbon', '#appOutline']));
     expect(background.commands).toEqual([
       {
         type: 'addMark',
-        groupId: prod.id,
+        groupId: elementsOnly.id,
         mark: {
           enabled: true,
           color: '#c93a2e',
@@ -153,70 +122,87 @@ describe('REQ-OPT-003 the site group editor lists its marks', () => {
         },
       },
     ]);
+    await waitFor(() => expect(card(/^Whole page/)).toHaveAttribute('aria-selected', 'true'));
+    expect(addWholePage()).toBeNull();
   });
 
-  it('removes a mark', async () => {
+  it('adds a mark on an element once it has a selector, and opens and focuses it', async () => {
     const { background } = await openAt(groupHash());
-    fireEvent.click(byRole('button', { name: 'Remove “Element · #app · Outline”' }, markList()));
-    await waitFor(() => expect(markTexts()).toEqual(['Prod ribbon · Page · Ribbon']));
+    newSelector().focus();
+    addElement('#delete');
+    await waitFor(() => expect(cardTexts().at(-1)).toBe('#deleteOutline'));
     expect(background.commands).toEqual([
-      { type: 'removeMark', groupId: prod.id, markId: outline.id },
+      {
+        type: 'addMark',
+        groupId: prod.id,
+        mark: {
+          enabled: true,
+          color: '#c93a2e',
+          textColor: 'auto',
+          target: { kind: 'element', selector: '#delete' },
+          effects: { outline: { widthPx: 2, style: 'solid', pulse: false } },
+        },
+      },
     ]);
+    await waitFor(() => expect(selectorField()).toHaveValue('#delete'));
+    await waitFor(() => expect(card(/^#delete/)).toHaveFocus());
+    expect(newSelector()).toHaveValue('');
+  });
+
+  it('refuses a new element without a valid selector, and says why', async () => {
+    const { background } = await openAt(groupHash());
+    addElement('div[');
+    expect(newSelector()).toHaveAccessibleDescription(
+      expect.stringContaining("This isn't a valid CSS selector."),
+    );
+    expect(newSelector()).toHaveFocus();
+    expect(background.commands).toEqual([]);
+  });
+
+  it('keeps every page mark of older versions as a card of its own', async () => {
+    const frame = aPageMark({ color: '#1f6feb' as Hex, effects: { frame: { widthPx: 6 } } });
+    const older = aSiteGroup({ name: 'From 1.3.0', marks: [aPageMark(), outline, frame] });
+    const { background } = await openAt(markHash(frame.id, older), older);
+    expect(cardTexts()).toEqual(['Whole pageRibbon', 'Whole pageFrame', '#appOutline']);
+    expect(addWholePage()).toBeNull();
+    expect(byRole('slider', { name: 'Frame width' }, editor())).toHaveValue('6');
+    fireEvent.click(byRole('button', { name: 'Remove mark' }, editor()));
+    await waitFor(() => expect(cardTexts()).toEqual(['Whole pageRibbon', '#appOutline']));
+    expect(background.commands).toEqual([
+      { type: 'removeMark', groupId: older.id, markId: frame.id },
+    ]);
+    expect(addWholePage()).toBeNull();
   });
 });
 
-describe('REQ-A11Y-002 REQ-OPT-003 focus stays in the mark list after a Remove (WCAG 2.4.3)', () => {
-  const remove = (summary: string) => byRole('button', { name: `Remove “${summary}”` }, markList());
-
-  async function removeWithKeyboard(summary: string) {
-    const button = remove(summary);
+describe('REQ-A11Y-002 REQ-OPT-003 focus stays with the marks after a Remove (WCAG 2.4.3)', () => {
+  async function removeWithKeyboard() {
+    const button = byRole('button', { name: 'Remove mark' }, editor());
     button.focus();
     fireEvent.click(button);
     await waitFor(() => expect(button.isConnected).toBe(false));
   }
 
-  it('moves focus to the Remove button of the mark that took its place', async () => {
-    await openAt(groupHash());
-    await removeWithKeyboard('Prod ribbon · Page · Ribbon');
-    await waitFor(() => expect(remove('Element · #app · Outline')).toHaveFocus());
+  it('moves focus to the card of the mark that opens instead', async () => {
+    await openAt(markHash(outline.id));
+    await removeWithKeyboard();
+    await waitFor(() => expect(card(/^Prod ribbon/)).toHaveFocus());
   });
 
   it('moves focus to the Marks heading when the last mark goes', async () => {
     const single = aSiteGroup({ name: 'Production site', marks: [ribbon] });
     await openAt(groupHash(single), single);
-    await removeWithKeyboard('Prod ribbon · Page · Ribbon');
+    await removeWithKeyboard();
     await waitFor(() => expect(byRole('heading', { name: 'Marks' })).toHaveFocus());
+    expect(addWholePage()).not.toBeNull();
   });
 });
 
-describe('REQ-A11Y-002 REQ-OPT-003 closing the mark editor keeps focus (WCAG 2.4.3)', () => {
-  it("moves focus to the closed mark's Edit link", async () => {
-    await openAt(markHash(outline.id));
-    const close = byRole('link', { name: 'Back to “Production site”' }, editor());
-    expect(close).toHaveAttribute('href', groupHash());
-    close.focus();
-    act(() => {
-      atHash(groupHash());
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-    });
-    await waitFor(() => expect(screen.queryByRole('region', { name: 'Edit mark' })).toBeNull());
-    await waitFor(() =>
-      expect(byRole('link', { name: 'Edit “Element · #app · Outline”' }, markList())).toHaveFocus(),
-    );
-  });
-});
-
-describe('REQ-OPT-003 the mark editor: target and selector', () => {
-  it('opens from #/groups/:id/marks/:markId with the mark’s target', async () => {
+describe('REQ-OPT-003 the mark editor: the element’s selector', () => {
+  it('asks for a selector only for a mark on an element', async () => {
     await openAt(markHash(ribbon.id));
-    expect(targetRadio('Page')).toHaveAttribute('aria-checked', 'true');
+    expect(caption()).toBe('Prod ribbon · Whole page · Ribbon');
     expect(within(editor()).queryByLabelText('CSS selector')).toBeNull();
-  });
-
-  it('shows nothing for a mark that no longer exists', async () => {
-    await openAt(markHash('mrk-missing0'));
-    await findRole('list', { name: 'Marks' });
-    expect(screen.queryByRole('region', { name: 'Edit mark' })).toBeNull();
   });
 
   it('saves a new selector when the field loses focus', async () => {
@@ -224,7 +210,7 @@ describe('REQ-OPT-003 the mark editor: target and selector', () => {
     expect(selectorField()).toHaveValue('#app');
     type(selectorField(), '#main .header');
     fireEvent.blur(selectorField());
-    await waitFor(() => expect(markTexts()[1]).toBe('Element · #main .header · Outline'));
+    await waitFor(() => expect(caption()).toBe('Element · #main .header · Outline'));
     const { id: _id, ...draft } = outline;
     expect(background.commands).toEqual([
       {
@@ -245,39 +231,6 @@ describe('REQ-OPT-003 the mark editor: target and selector', () => {
     );
     expect(selectorField()).toHaveAttribute('aria-invalid', 'true');
     expect(background.commands).toEqual([]);
-  });
-
-  it('turns a page mark into an element mark once it has a selector', async () => {
-    const { background } = await openAt(markHash(ribbon.id));
-    act(() => fireEvent.click(targetRadio('Element')));
-    expect(selectorField()).toHaveValue('');
-    expect(background.commands).toEqual([]);
-    type(selectorField(), '#app');
-    fireEvent.blur(selectorField());
-    await waitFor(() => expect(markTexts()[0]).toBe('Prod ribbon · Element · #app · Ribbon'));
-    expect(background.commands.at(-1)).toMatchObject({
-      type: 'updateMark',
-      mark: { target: { kind: 'element', selector: '#app' }, effects: ribbon.effects },
-    });
-  });
-
-  it('turns an element mark into a page mark, keeping only effects a page has', async () => {
-    const { background } = await openAt(markHash(outline.id));
-    fireEvent.click(targetRadio('Page'));
-    await waitFor(() => expect(markTexts()[1]).toBe('Page · Ribbon'));
-    expect(background.commands.at(-1)).toMatchObject({
-      type: 'updateMark',
-      mark: {
-        target: { kind: 'page' },
-        effects: { ribbon: { text: 'Production site', corner: 'top-right' } },
-      },
-    });
-  });
-
-  it('has no axe violations', async () => {
-    const { container } = await openAt(markHash(outline.id));
-    editor();
-    expect(await axeViolations(container)).toEqual([]);
   });
 });
 

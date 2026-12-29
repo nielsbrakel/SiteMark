@@ -8,8 +8,8 @@ import { atHash, optionsBackground } from '../../../tests/unit/options-backgroun
 import { OptionsApp } from './App';
 
 const mark = aPageMark();
-const prod = aSiteGroup({ name: 'Production', marks: [mark] });
-const staging = aSiteGroup({ name: 'Staging', enabled: false, patterns: [] });
+const prod = aSiteGroup({ name: 'Production' });
+const staging = aSiteGroup({ name: 'Staging', enabled: false, patterns: [], marks: [mark] });
 
 async function openAt(hash: string, siteGroups = [prod, staging]) {
   optionsBackground(aState({ siteGroups }));
@@ -107,9 +107,9 @@ describe('REQ-OPT-001 hash routing for deep links', () => {
     );
   });
 
-  it("opens a mark's editor from #/groups/:id/marks/:markId", async () => {
-    await openAt(`#/groups/${prod.id}/marks/${mark.id}`);
-    expect(paneHeading()).toHaveTextContent('Edit mark');
+  it('opens the site group of a mark from #/groups/:id/marks/:markId', async () => {
+    await openAt(`#/groups/${staging.id}/marks/${mark.id}`);
+    expect(paneHeading()).toHaveTextContent('Staging');
   });
 
   it('opens the first site group for a group that no longer exists', async () => {
