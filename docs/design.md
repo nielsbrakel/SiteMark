@@ -179,28 +179,41 @@ every visit", with **Allow**.
 │ Site groups     [+]   │  ● Production                         [●━━ On]   │
 │ ╭───────────────────╮ │  Name  [ Production            ]                  │
 │ │● Production   ●━━ │ │                                                   │
-│ ╰───────────────────╯ │  URL patterns                                     │
-│  ● Staging     ●━━    │  ┌ https://*.example.com/*     ✓ Granted   [🗑] ┐  │
-│  ○ Local       ━━○    │  └ regex ^https://admin\.…    ⚠ Allow     [🗑] ┘  │
-│   [↑] [↓] reorder     │  [ pattern input        ] [Add]                   │
+│ ╰───────────────────╯ │  Marks                                            │
+│  ● Staging     ●━━    │  ╭ ● Page · Ribbon ───────────────── [Edit] [×] ╮ │
+│  ○ Local       ━━○    │  ╭ ● Element · #delete-btn · Outline [Edit] [×] ╮ │
+│   [↑] [↓] reorder     │  [Add page mark]                                  │
+│                       │  URL patterns                                     │
+│                       │  ┌ https://*.example.com/*     ✓ Granted   [×] ┐  │
+│                       │  └ regex ^https://admin\.…    ⚠ Allow     [×] ┘  │
+│                       │  [ pattern input        ] [Add]                   │
 │                       │  Test URL [ https://…  ]  ✓ matches pattern 1     │
-│                       │  Marks                                            │
-│                       │  ╭ Page · ribbon ─────────────────── [Edit] [⋯] ╮ │
-│                       │  ╭ Element · #delete-btn · outline ─ [Edit] [⋯] ╮ │
-│                       │  [+ Page mark] [+ Element mark]                   │
 └───────────────────────┴──────────────────────────────────────────────────┘
 ```
 
-**Mark editor** (a drawer, or inline on narrow widths). Only the effects valid for the target are shown:
+**Mark editor: the Workbench** (D-307, `MarkWorkbench`, shared with the website's playground). An open mark takes the
+whole sheet; the site group's form and the sidebar are hidden until the link back. Only the effects valid for the
+target are shown, and only the chosen chip's settings:
 
 ```text
-Target      (• Page  ○ Element)      Selector [ #delete-btn ] ✓ valid · 1 match on current tab
-Color       (●)(●)(●)(●) [#c93a2e] [🎨]        Text color (• Auto ○ Custom)
-Effects     [✓] Ribbon   text [PROD      ] 4/16  corner (TL|TR|BL|BR)
-            [ ] Banner   [ ] Frame   [ ] Stripes   [ ] Watermark   [ ] Tint
-            [ ] Title prefix  ⓘ appears in browser history     [ ] Favicon tint  ⓘ may be unavailable
-Preview     ╭ mock browser window, rendered with shared/marker-view ╮
+┌ ‹ Production ─────────────────────────────────────────────────────────────┐
+│ Edit mark                                                                 │
+│ ╭ mock browser window ───────╮  Color (●)(●)(●)(●)(+)  Target (✓ Page | Element) │
+│ │ (shared/marker-view)    ◥  │  Effects                                   │
+│ │                            │  [✓ Ribbon] [Banner] [Frame] [Tint] …      │
+│ ╰────────────────────────────╯  ╭ Ribbon ─────────────────────── [On ●] ╮ │
+│  Page · Ribbon                  │ Ribbon text   [ PROD               ]  │ │
+│                                 │ Ribbon corner (TL | ✓ TR | BL | BR)   │ │
+│                                 │ Text color    (✓ Auto | Custom)       │ │
+│                                 ╰───────────────────────────────────────╯ │
+└───────────────────────────────────────────────────────────────────────────┘
 ```
+
+- The preview stays in view while the settings scroll (`position: sticky`), except in windows under 700 px high.
+  Below 640 px of its own width the editor is one column, preview first and lower.
+- The chips are a tab list (arrow keys, Home, End). A chip that is on has a check and the green of an On switch; the
+  chosen one has the coral marker line (D-296).
+- **+** next to the presets opens the hex field and the native picker; they start open for a custom color.
 
 **Welcome tab** (on install): 3 steps ("Open a site → Mark this site → Allow"), a "Pin SiteMark"
 illustration for the Chrome puzzle menu, and the live shortcut.
