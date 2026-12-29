@@ -33,6 +33,8 @@ export const MARK_FORM_KEYS = [
   'optionsTextAutoWhite',
   'optionsTextRequired',
   'optionsEffects',
+  'optionsEffectCount',
+  'optionsRemove',
   'optionsLastEffectHint',
   'optionsFaviconHelp',
   'optionsRibbonText',

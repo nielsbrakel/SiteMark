@@ -810,6 +810,32 @@
     "message": "Marks",
     "description": "Site group editor: heading of the list of marks."
   },
+  "optionsWholePage": {
+    "message": "Whole page",
+    "description": "Name of the mark that marks the whole page, on its card and in summaries."
+  },
+  "optionsAddWholePage": {
+    "message": "Mark the whole page",
+    "description": "Button that adds the mark for the whole page (a ribbon with the site group's name); shown while there is none."
+  },
+  "optionsAddElement": {
+    "message": "Add element",
+    "description": "Opens the form for a new mark on one element, and the button that adds it."
+  },
+  "optionsEffectCount": {
+    "message": "$COUNT$ effects",
+    "description": "Mark card: how many effects the mark has. COUNT is always 2 or more.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "optionsRemove": {
+    "message": "Remove mark",
+    "description": "Mark editor: button that removes the open mark."
+  },
   "optionsAddPageMark": {
     "message": "Add page mark",
     "description": "Site group editor: button that adds a page mark (a ribbon with the site group's name)."
