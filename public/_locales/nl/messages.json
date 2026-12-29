@@ -846,6 +846,16 @@
     "message": "Sluiten",
     "description": "Mark editor: link that closes the editor and goes back to the site group."
   },
+  "optionsBackToGroup": {
+    "message": "Terug naar “$GROUP$”",
+    "description": "Mark editor: accessible name of the link that closes the editor and goes back to the site group.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Production"
+      }
+    }
+  },
   "optionsTarget": {
     "message": "Doel",
     "description": "Mark editor: label of the choice between marking the whole page or one element."
@@ -933,6 +943,10 @@
   "optionsPickColor": {
     "message": "Kies een kleur",
     "description": "Mark editor: accessible name of the browser's native color picker."
+  },
+  "optionsMoreColors": {
+    "message": "Meer kleuren",
+    "description": "Mark editor: button next to the color presets that shows the custom color field."
   },
   "optionsHexInvalid": {
     "message": "Voer een kleur in zoals #1f6feb.",
