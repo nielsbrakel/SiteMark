@@ -1,5 +1,5 @@
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
-import { isFocusLost } from './use-removal-focus';
+import { isFocusLost } from '@/ui/components/focus-lost';
 
 export type PaneFocus = {
   /** The main landmark that holds the editor pane. */

@@ -1,9 +1,21 @@
-/* The playground (docs/website/design.md §3–§4): the SiteMark switch, like the extension's own on/off, above
-   the shared mark editor, which lays out the preview and the controls. */
+/* The playground (docs/website/design.md §3–§4): the SiteMark switch, like the extension's own on/off, next to
+   the heading of the shared mark cards, over the shared mark editor. */
 .playground {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sm-space-4);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm-space-2) var(--sm-space-5);
+}
+
+.head h2 {
+  margin: 0;
 }
 
 .frame {
