@@ -185,3 +185,20 @@ describe('REQ-DATA-004 a file can be chosen again after it was fixed', () => {
     expect(input.value).toBe('');
   });
 });
+
+describe('REQ-A11Y-012 a choice of two keeps its width inside a container of its own size', () => {
+  it('never cuts off the selected option (the Workbench is such a container)', () => {
+    const options = [
+      { value: 'auto', label: 'Automatisch' },
+      { value: 'custom', label: 'Eigen' },
+    ] as const;
+    const { container } = render(
+      <Segmented label="Tekstkleur" options={options} value="auto" onChange={noop} />,
+    );
+    container.style.setProperty('container-type', 'inline-size');
+    container.style.setProperty('inline-size', '280px');
+    const selected = screen.getByRole('radio', { name: 'Automatisch' });
+    const check = selected.querySelector('svg') as SVGElement;
+    expect(box(check).left).toBeGreaterThan(box(selected).left + 4);
+  });
+});
