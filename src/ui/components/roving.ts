@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useId, useRef } from 'react';
 
 /**
- * Roving focus in a radio group (WAI-ARIA APG): the option an arrow, Home or End key moves to,
+ * Roving focus in a radio group or tab list (WAI-ARIA APG): the option an arrow, Home or End key moves to,
  * wrapping around; `undefined` for any other key.
  */
 function rovingIndex(key: string, index: number, count: number): number | undefined {
@@ -31,7 +31,7 @@ type RovingFocus = {
   readonly onKeyDown: (index: number) => (event: KeyboardEvent) => void;
 };
 
-/** Arrow keys select the next or previous option of a radio group and move focus to it. */
+/** Arrow keys select the next or previous option of the group and move focus to it. */
 function useRovingFocus(
   count: number,
   select: (index: number) => void,
@@ -85,5 +85,49 @@ export function useRadioGroup(
       onClick: () => onSelect(index),
       onKeyDown: roving.onKeyDown(index),
     }),
+  };
+}
+
+/** What each tab of a tab list spreads onto its `<button>`. */
+type TabProps = {
+  readonly ref: (element: HTMLElement | null) => void;
+  readonly type: 'button';
+  readonly id: string;
+  readonly role: 'tab';
+  readonly 'aria-selected': boolean;
+  readonly 'aria-controls': string;
+  readonly tabIndex: 0 | -1;
+  readonly onClick: () => void;
+  readonly onKeyDown: (event: KeyboardEvent) => void;
+};
+
+type PanelProps = {
+  readonly id: string;
+  readonly role: 'tabpanel';
+  readonly 'aria-labelledby': string;
+};
+
+/** The per-tab props and the one shared panel of a tab list whose arrow keys choose (WAI-ARIA APG). */
+export function useTabs(
+  count: number,
+  selectedIndex: number,
+  onSelect: (index: number) => void,
+): { readonly tab: (index: number) => TabProps; readonly panel: PanelProps } {
+  const id = useId();
+  const roving = useRovingFocus(count, onSelect);
+  const tabId = (index: number) => `${id}-tab-${index}`;
+  return {
+    tab: (index) => ({
+      ref: roving.ref(index),
+      type: 'button',
+      id: tabId(index),
+      role: 'tab',
+      'aria-selected': index === selectedIndex,
+      'aria-controls': `${id}-panel`,
+      tabIndex: rovingTabIndex(index, selectedIndex),
+      onClick: () => onSelect(index),
+      onKeyDown: roving.onKeyDown(index),
+    }),
+    panel: { id: `${id}-panel`, role: 'tabpanel', 'aria-labelledby': tabId(selectedIndex) },
   };
 }

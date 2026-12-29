@@ -3,6 +3,12 @@
   gap: var(--sm-space-3);
 }
 
+.presets {
+  display: flex;
+  align-items: end;
+  gap: var(--sm-space-2);
+}
+
 .custom {
   display: flex;
   align-items: end;

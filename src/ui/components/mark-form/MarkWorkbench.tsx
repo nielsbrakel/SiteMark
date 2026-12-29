@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import type { ElementEffects, Hex, MarkBase, PageEffects } from '@/core/model/schema';
-import { notImplemented } from '@/core/not-implemented';
-import type { TargetKind } from './effect-catalog';
-
-type EffectsOf<T extends TargetKind> = { page: PageEffects; element: ElementEffects }[T];
+import type { Hex, MarkBase } from '@/core/model/schema';
+import { ColorFields } from './ColorFields';
+import { EffectTabs } from './EffectTabs';
+import type { EffectsOf, TargetKind } from './effect-catalog';
+import styles from './MarkWorkbench.module.css';
+import { TextColorField } from './TextColorField';
 
 /** What one edit changes; the rest of the mark stays as it is. */
 export type MarkChange<T extends TargetKind = TargetKind> = {
@@ -27,6 +28,46 @@ export type MarkWorkbenchProps<T extends TargetKind> = {
   readonly children?: ReactNode;
 };
 
-export function MarkWorkbench<T extends TargetKind>(_props: MarkWorkbenchProps<T>): ReactNode {
-  return notImplemented();
+/**
+ * The mark editor of the options page and the website's playground (REQ-OPT-003, REQ-PLAY-001,
+ * D-307): the preview stays in view next to the color and one effect at a time. Presentational:
+ * the host keeps the mark, draws the preview and saves each change.
+ */
+export function MarkWorkbench<T extends TargetKind>({
+  target,
+  color,
+  textColor,
+  effects,
+  groupName,
+  onSave,
+  preview,
+  children,
+}: MarkWorkbenchProps<T>): ReactNode {
+  return (
+    <div className={styles.workbench}>
+      <div className={styles.columns}>
+        <div className={styles.preview}>{preview}</div>
+        <div className={styles.controls}>
+          <div className={styles.basics}>
+            <ColorFields color={color} onSave={(next) => onSave({ color: next })} />
+            {children}
+          </div>
+          <EffectTabs
+            key={target}
+            target={target}
+            effects={effects}
+            groupName={groupName}
+            onSave={(next) => void onSave({ effects: next })}
+            textColorField={
+              <TextColorField
+                color={color}
+                textColor={textColor}
+                onSave={(next) => onSave({ textColor: next })}
+              />
+            }
+          />
+        </div>
+      </div>
+    </div>
+  );
 }
