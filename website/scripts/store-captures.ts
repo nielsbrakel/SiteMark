@@ -1,13 +1,12 @@
 // The captures behind the store images (D-251, T-152): the extension marks a demo admin page on
 // production, staging and test hosts, and each capture is taken at 2× with the boxes of the elements
 // its callouts point at (store-slides.ts).
-import type { Locator } from '@playwright/test';
 import { waitForMarker } from '../../tests/e2e/marker';
 import { centerOf, pickerPart, startPicking, waitForPanel } from '../../tests/e2e/picker';
 import type { Locale } from '../src/i18n/locales';
 import { type Env, ORIGIN, openPopupPanel, STAGING_ORIGIN, TEST_ORIGIN } from './scene';
 import type { DemoLayout } from './screenshot-page';
-import { PAGE_VIEWS, type Shot, type Shots, type Size } from './store-art';
+import { PAGE_VIEWS, type Shots, type Size } from './store-art';
 import { open, type Say, say, sharpen, shoot } from './store-capture-tools';
 
 /** A marked page: away from the ribbon and the banner, which fade when the pointer comes near. */
@@ -82,18 +81,9 @@ async function picker(env: Env, t: Say) {
   );
 }
 
-/** The effects slide 5 shows, in the editor's order: four on, Tint off to show the switch. */
-const EFFECT_ROWS = [
-  'effectRibbon',
-  'effectBanner',
-  'effectFrame',
-  'effectTint',
-  'effectTitlePrefix',
-] as const;
-
 /**
- * The mark editor, cut into the rows slide 5 stacks: the colour presets, then one row per effect
- * switch (its name and On/Off), and the live preview. Each row is cropped by its locators.
+ * The mark editor (D-307) as slide 5 shows it: the controls (colour presets, effect chips and the
+ * chosen effect's settings) and the live preview, each cropped by its locators.
  */
 async function options(env: Env, route: string, t: Say) {
   const page = await open(
@@ -107,35 +97,23 @@ async function options(env: Env, route: string, t: Say) {
   const swatches = page
     .getByRole('radiogroup')
     .filter({ has: page.getByRole('radio', { name: t('colorRed') }) });
-  const switches = EFFECT_ROWS.map((key) => page.getByRole('switch', { name: t(key) }));
-  const rows = [swatches, ...switches.map((control) => control.locator('..'))];
-  const boxes = await Promise.all(rows.map((row) => row.boundingBox()));
-  if (boxes.some((box) => !box)) throw new Error('The mark editor is incomplete');
-  // One width for every row, so they stack into one sheet.
-  const left = Math.min(...boxes.map((box) => box?.x ?? 0)) - 16;
-  const right = Math.max(...boxes.map((box) => (box ? box.x + box.width : 0))) + 16;
-  const shots: Shot[] = [];
-  for (const [i, row] of rows.entries()) {
-    await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    const box = await row.boundingBox();
-    if (!box) throw new Error('The mark editor is incomplete');
-    // The colour row starts at its "Color" label, above the swatches.
-    const top = Math.floor(i === 0 ? box.y - 34 : box.y - 8);
-    const bottom = Math.ceil(box.y + box.height + 8);
-    const targets: Record<string, Locator> =
-      i === 0 ? { swatches } : { switch: switches[i - 1] as Locator };
-    const crop = { x: left, y: top, width: right - left, height: bottom - top };
-    shots.push(await shoot(page, targets, crop, false));
-  }
-  await figure.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  const box = await figure.boundingBox();
-  if (!box) throw new Error('The mark editor has no preview');
-  const preview = await shoot(
-    page,
-    { figure },
-    { x: box.x - 8, y: box.y - 8, width: box.width + 16, height: box.height + 16 },
+  const panel = page.getByRole('tabpanel');
+  const [colors, settings, preview] = await Promise.all(
+    [swatches, panel, figure].map((part) => part.boundingBox()),
   );
-  return { rows: shots, preview };
+  if (!colors || !settings || !preview) throw new Error('The mark editor is incomplete');
+  // From the "Color" label, above the swatches, down to the end of the settings.
+  const [left, top] = [settings.x - 16, colors.y - 34];
+  const width = settings.width + 32;
+  const height = settings.y + settings.height + 16 - top;
+  const controls = await shoot(page, { panel }, { x: left, y: top, width, height }, false);
+  const around = {
+    x: preview.x - 8,
+    y: preview.y - 8,
+    width: preview.width + 16,
+    height: preview.height + 16,
+  };
+  return { controls, preview: await shoot(page, { figure }, around) };
 }
 
 /** Every capture the six slides need, in `env`'s theme and the given language. */

@@ -50,8 +50,9 @@ async function seedStoreGroups(
   const group = (
     await seed(name, '*://app.example.com/customers/*', [prod('bottom'), outline])
   ).siteGroups.at(-1);
-  await seed(name, '*://app.example.com/orders/*', [prod('top')]);
-  await seed(name, '*://app.example.com/team/*', [
+  // Two site groups can't share a name.
+  await seed(`${name} (orders)`, '*://app.example.com/orders/*', [prod('top')]);
+  await seed(`${name} (team)`, '*://app.example.com/team/*', [
     pageMark(MARK.red, 'PROD', { frame: { widthPx: 4 } }),
   ]);
   const staging = { banner: { text: 'Staging', edge: 'top', size: 'compact' } };
