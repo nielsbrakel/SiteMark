@@ -1,69 +1,24 @@
-/* The playground (docs/website/design.md §3–§4): controls next to the preview, stacked below 720 px. */
+/* The playground (docs/website/design.md §3–§4): the SiteMark switch, like the extension's own on/off, above
+   the shared mark editor, which lays out the preview and the controls. */
 .playground {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr);
-  gap: calc(var(--smw-rule) * 2);
-  align-items: start;
-}
-
-/* A taped note like the home page's cards, tilted a little less, as it is tall (--sm-tilt is 0deg under reduced motion). */
-.controls {
-  --tape: var(--sm-tape-1);
-
-  display: grid;
-  gap: var(--sm-space-5);
-  padding: var(--sm-space-6) var(--sm-space-5);
-  border: 1.5px solid var(--sm-control-border);
-  border-radius: var(--sm-radius-lg);
-  background: var(--sm-panel);
-  box-shadow: var(--sm-lift);
-  transform: rotate(calc(-0.4 * var(--sm-tilt)));
-}
-
-/* The element mark is a second, smaller note pinned on the form, tilted the other way. */
-.note {
-  --tape: var(--sm-tape-4);
-
-  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sm-space-4);
-  margin-block-start: var(--sm-space-3);
-  padding: var(--sm-space-5) var(--sm-space-4) var(--sm-space-4);
-  border: 1.5px solid var(--sm-control-border);
-  border-radius: var(--sm-radius-lg);
-  background: var(--sm-surface);
-  transform: rotate(calc(1.2 * var(--sm-tilt)));
 }
 
-/* The mock browser shrinks with its column instead of widening the page. */
 .frame {
   --tape: var(--sm-tape-4);
 
   min-inline-size: 0;
 }
 
-.preview {
-  position: sticky;
-  top: var(--sm-space-4);
-}
-
-/* The SiteMark switch sits above the preview, like the extension's own on/off. */
-.master {
-  margin-block-end: var(--sm-space-3);
-}
-
-/* The mock browser is a little taller than the options page's, to fit the sample shop. */
+/* Tall enough for the sample button on a phone, and for the whole shop beside the controls. */
 .mock {
-  --sm-preview-height: 300px;
+  --sm-preview-height: 250px;
 }
 
-@media (width <= 720px) {
-  .playground {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The preview comes first, so a change shows without scrolling past the whole form. */
-  .preview {
-    order: -1;
-    position: static;
+@container (width >= 640px) {
+  .mock {
+    --sm-preview-height: 300px;
   }
 }
