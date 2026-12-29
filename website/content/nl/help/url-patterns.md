@@ -26,4 +26,4 @@ Voor gevallen die jokertekens niet aankunnen, kan een patroon een reguliere expr
 
 ## Uitsluitpatronen en de tester
 
-Uitsluitpatronen zetten een sitegroep uit voor sommige pagina’s, bijvoorbeeld productie behalve de statuspagina. Onder de patronen laat de URL-tester zien of een adres past, en welk patroon of welke uitsluiting de doorslag gaf.
+Uitsluitpatronen zetten een sitegroep uit voor sommige pagina’s, bijvoorbeeld productie behalve de statuspagina. **URL testen**, onder de patronen, laat zien of een adres past, en welk patroon of welke uitsluiting de doorslag gaf.

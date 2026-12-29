@@ -170,44 +170,42 @@ every visit", with **Allow**.
 **E. Read-only / corrupt data:** a danger card linking to settings.
 **Toolbar sticker:** an amber "!" sticker on the toolbar icon of a tab with a render problem (D-219, D-303).
 
-### 5.2 Options page (full tab, max 960 px, reflows at 320 px)
+### 5.2 Options page (full tab, max 1,240 px, reflows at 320 px)
+
+A site group and its marks are on **one page** (D-308):
 
 ```text
-┌──────────────────────────────────────────────────────────────────────────┐
-│ [logo] SiteMark             Site groups · Settings · Data   [🖥][☀][🌙] │
-├───────────────────────┬──────────────────────────────────────────────────┤
-│ Site groups     [+]   │  ● Production                         [●━━ On]   │
-│ ╭───────────────────╮ │  Name  [ Production            ]                  │
-│ │● Production   ●━━ │ │                                                   │
-│ ╰───────────────────╯ │  Marks                                            │
-│  ● Staging     ●━━    │  ╭ ● Page · Ribbon ───────────────── [Edit] [×] ╮ │
-│  ○ Local       ━━○    │  ╭ ● Element · #delete-btn · Outline [Edit] [×] ╮ │
-│   [↑] [↓] reorder     │  [Add page mark]                                  │
-│                       │  URL patterns                                     │
-│                       │  ┌ https://*.example.com/*     ✓ Granted   [×] ┐  │
-│                       │  └ regex ^https://admin\.…    ⚠ Allow     [×] ┘  │
-│                       │  [ pattern input        ] [Add]                   │
-│                       │  Test URL [ https://…  ]  ✓ matches pattern 1     │
-└───────────────────────┴──────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ [logo] SiteMark                 Site groups · Settings · Data · Help  [🖥][☀][🌙] │
+├──────────────────────┬───────────────────────────────────────────────────────────┤
+│ Site groups          │  Name [ Production      ]                Enabled [On ●]   │
+│  Staging    On       │  Marks  A ribbon, banner or outline …                     │
+│ (Production) On ↑ ↓  │ (▣ Whole page )  ▣ #delete-btn   [+ Add element]          │
+│ [+ Add site group]   │ (  5 effects  )    Outline                                │
+│                      │ ┌───────────────────────────────────────────────────────┐ │
+│                      │ │ ╭ mock window ◥╮  Color (●)(●)(●)(●)(+)               │ │
+│                      │ │ │              │  Effects [✓ Ribbon] [Banner] [Frame] │ │
+│                      │ │ ╰──────────────╯  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ │ │
+│                      │ │ Whole page ·      Ribbon                      [On ●]  │ │
+│                      │ │ Ribbon [× Remove] Text [ PROD ]  Corner (TL|✓TR|BL|BR)│ │
+│                      │ └───────────────────────────────────────────────────────┘ │
+│                      │  URL patterns                    Exclude patterns         │
+│                      │  https://*.example.com/* ✓ [×]   [+ Add exclude]          │
+│                      │  [+ Add pattern] [+ Test URL]                             │
+│                      │  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ │
+│                      │  [Duplicate] [Export] [Delete site group]                 │
+└──────────────────────┴───────────────────────────────────────────────────────────┘
 ```
 
-**Mark editor: the Workbench** (D-307, `MarkWorkbench`, shared with the website's playground). An open mark takes the
-whole sheet; the site group's form and the sidebar are hidden until the link back. Only the effects valid for the
-target are shown, and only the chosen chip's settings:
+- **Mark cards** (`MarkCards`, shared with the website's playground): a tab list, a card per mark, the whole page first.
+  `MarkPicture` sketches the effects in the mark's color. The open card has the coral outline of a current list item
+  (D-296). One mark is always open. "Mark the whole page" shows only while no mark covers it. Phones stack the cards.
+- **Folded forms** (`Fold`): adding a site group, an element, a pattern or an exclude, and testing a URL, sit behind a
+  button until needed. A site group without patterns starts with Add pattern open.
+- **Move buttons** of a site group that isn't open show on hover or focus; devices with a touch screen always show them.
 
-```text
-┌ ‹ Production ─────────────────────────────────────────────────────────────┐
-│ Edit mark                                                                 │
-│ ╭ mock browser window ───────╮  Color (●)(●)(●)(●)(+)  Target (✓ Page | Element) │
-│ │ (shared/marker-view)    ◥  │  Effects                                   │
-│ │                            │  [✓ Ribbon] [Banner] [Frame] [Tint] …      │
-│ ╰────────────────────────────╯  ╭ Ribbon ─────────────────────── [On ●] ╮ │
-│  Page · Ribbon                  │ Ribbon text   [ PROD               ]  │ │
-│                                 │ Ribbon corner (TL | ✓ TR | BL | BR)   │ │
-│                                 │ Text color    (✓ Auto | Custom)       │ │
-│                                 ╰───────────────────────────────────────╯ │
-└───────────────────────────────────────────────────────────────────────────┘
-```
+**The open mark: the Workbench** (D-307, `MarkWorkbench`, also shared). Only the effects valid for the target are shown,
+and only the chosen chip's settings, in two columns when there is room:
 
 - The preview stays in view while the settings scroll (`position: sticky`), except in windows under 700 px high.
   Below 640 px of its own width the editor is one column, preview first and lower.
