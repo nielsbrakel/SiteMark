@@ -26,4 +26,4 @@ For cases wildcards can't express, a pattern can be a regular expression. It is 
 
 ## Exclude patterns and the tester
 
-Exclude patterns switch a site group off for some pages, for example production except its status page. Below the patterns, the URL tester shows whether an address matches, and which pattern or exclude decided it.
+Exclude patterns switch a site group off for some pages, for example production except its status page. **Test URL**, below the patterns, shows whether an address matches, and which pattern or exclude decided it.

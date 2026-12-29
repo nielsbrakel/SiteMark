@@ -4,7 +4,7 @@ description: Linten, banners, kaders, tinten, strepen, watermerken en meer, en h
 order: 4
 ---
 
-Een markering is wat SiteMark tekent: een of meer effecten in één kleur. Een sitegroep kan meerdere markeringen bevatten, voor de hele pagina of voor één element daarop.
+Een markering is wat SiteMark tekent: een of meer effecten in één kleur. Een sitegroep kan een markering hebben voor de hele pagina, met alle pagina-effecten tegelijk als je wilt, en een markering op elk element dat je kiest. In de instellingen is elke markering een kaart met een klein plaatje; klik op een kaart om die markering aan te passen.
 
 ## Effecten op de pagina
 

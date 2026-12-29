@@ -7,8 +7,9 @@
 - A URL pattern or exclude can't be added twice to the same list, and two site groups can't share a name (capitals don't count).
 - Choosing an export file over 1 MB now says the file is too large, instead of "couldn't save this change".
 - The picker's key hint disappears once you have chosen an element, so it no longer covers the top of the page.
-- The mark editor is new, and the same on the website's playground. In the settings page a mark opens on its own sheet, at the top, with a link back to its site group. The live preview stays in view beside the settings, and you change one effect at a time instead of scrolling through all of them.
-- A site group lists its marks right under its name, each with a dot in its own color.
+- The mark editor is new, and the same on the website's playground. A site group and its marks are on one page: each mark is a card with a small picture of its effects, right under the name, and the open mark's editor is below the cards. The live preview stays in view beside the settings, and you change one effect at a time instead of scrolling through all of them.
+- One mark covers the whole page and can hold every page effect; **Add element** adds a mark on one button, field or panel by its CSS selector. Site groups that already have several marks for the whole page keep them all, and they look the same as before.
+- The settings page is wider, with URL patterns and exclude patterns side by side. The forms that add something open when you need them.
 - Your own hex color sits behind a + next to the four presets.
 
 ## 1.3.0

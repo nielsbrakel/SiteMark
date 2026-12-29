@@ -4,7 +4,7 @@ description: Ribbons, banners, frames, tints, stripes, watermarks and more, and 
 order: 4
 ---
 
-A mark is what SiteMark draws: one or more effects in one color. A site group can hold several marks, for the whole page or for one element on it.
+A mark is what SiteMark draws: one or more effects in one color. A site group can have a mark for the whole page, which can hold every page effect at once, and a mark on each element you choose. In the settings each mark is a card with a small picture; click a card to change that mark.
 
 ## Page effects
 
