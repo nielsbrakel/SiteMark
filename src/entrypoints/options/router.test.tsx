@@ -107,9 +107,9 @@ describe('REQ-OPT-001 hash routing for deep links', () => {
     );
   });
 
-  it("opens a mark's site group from #/groups/:id/marks/:markId", async () => {
+  it("opens a mark's editor from #/groups/:id/marks/:markId", async () => {
     await openAt(`#/groups/${prod.id}/marks/${mark.id}`);
-    expect(paneHeading()).toHaveTextContent('Production');
+    expect(paneHeading()).toHaveTextContent('Edit mark');
   });
 
   it('opens the first site group for a group that no longer exists', async () => {
