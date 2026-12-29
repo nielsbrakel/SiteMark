@@ -24,7 +24,7 @@ export type Shots = {
   environments: Shot[];
   popup: { page: Shot; panel: Shot };
   picker: Shot;
-  options: { rows: Shot[]; preview: Shot };
+  options: { controls: Shot; preview: Shot };
   privacy: { page: Shot; panel: Shot };
 };
 

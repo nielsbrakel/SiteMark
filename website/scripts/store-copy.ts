@@ -7,7 +7,7 @@ export type Copy = {
   environments: { head: Head; sub: string };
   popup: { head: Head; sub: string; click: string };
   picker: { head: Head; sub: string; save: string };
-  options: { head: Head; sub: string; presets: string; preview: string };
+  options: { head: Head; sub: string; effects: string; preview: string };
   privacy: { head: Head; sub: string; checks: string[] };
 };
 
@@ -36,7 +36,7 @@ export const COPY: Record<Locale, Copy> = {
     options: {
       head: ['Fine-tune every mark, ', 'see it live', ''],
       sub: 'Colour, ribbon, banner, frame, tint, title prefix',
-      presets: 'Preset colours, colour-blind safe',
+      effects: 'One effect at a time',
       preview: 'Live preview',
     },
     privacy: {
@@ -73,7 +73,7 @@ export const COPY: Record<Locale, Copy> = {
     options: {
       head: ['Stel elke markering af, ', 'zie het live', ''],
       sub: 'Kleur, lint, banner, kader, tint, titelvoorvoegsel',
-      presets: 'Vaste kleuren, kleurenblind-veilig',
+      effects: 'Eén effect tegelijk',
       preview: 'Live voorbeeld',
     },
     privacy: {
