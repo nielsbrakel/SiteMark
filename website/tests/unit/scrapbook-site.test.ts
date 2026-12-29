@@ -88,7 +88,7 @@ describe('REQ-WEBUX-001 text sits on the ruled lines of the paper', () => {
 describe('REQ-WEBUX-001 cards and control panels stand out from the ruled sheet', () => {
   it.each([
     'pages/HomePage|\\.card',
-    '../../src/ui/components/mark-form/MarkWorkbench|\\.panel',
+    '../../src/ui/components/mark-form/MarkCards|\\.panel',
     'components/Callout|\\.callout',
   ])('%s is an outlined panel, not a ruled line', (entry) => {
     const [file = '', selector = ''] = entry.split('|');

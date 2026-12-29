@@ -3,6 +3,7 @@ import { autoTextColor } from '@/core/model/color';
 import type { Hex, MarkBase } from '@/core/model/schema';
 import { Segmented } from '../Segmented';
 import { HexField } from './HexField';
+import styles from './MarkForm.module.css';
 import { useT } from './translate';
 
 export type TextColorFieldProps = {
@@ -27,7 +28,7 @@ export function TextColorField({ color, textColor, onSave }: TextColorFieldProps
   ] as const;
   const choose = (mode: 'auto' | 'custom') => void onSave(mode === 'auto' ? 'auto' : auto);
   return (
-    <>
+    <div className={styles.textColor}>
       <Segmented
         label={t('optionsTextColor')}
         options={options}
@@ -39,6 +40,6 @@ export function TextColorField({ color, textColor, onSave }: TextColorFieldProps
       ) : (
         <HexField label={t('optionsCustomTextColor')} value={textColor} onSave={onSave} />
       )}
-    </>
+    </div>
   );
 }

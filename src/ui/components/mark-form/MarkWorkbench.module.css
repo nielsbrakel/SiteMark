@@ -1,7 +1,7 @@
 /* The Workbench (D-307): the preview beside the controls, or above them below 640 px of its own width,
-   so the options page and the website lay it out the same. */
+   so the options page and the website lay it out the same. Named containers: Segmented, inside, has its own. */
 .workbench {
-  container-type: inline-size;
+  container: workbench / inline-size;
 }
 
 /* Narrow: a flex column, because a sticky item in a grid column can't leave its own row. */
@@ -14,7 +14,31 @@
 .preview {
   --sm-preview-height: 170px;
 
+  display: grid;
+  gap: var(--sm-space-2);
   min-inline-size: 0;
+}
+
+.caption {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--sm-space-3);
+  color: var(--sm-text-muted);
+  font-size: var(--sm-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.caption p {
+  margin: 0;
+}
+
+.caption button {
+  flex: none;
+}
+
+.controls {
+  container: controls / inline-size;
 }
 
 .controls,
@@ -37,7 +61,7 @@
 }
 
 .basics > form {
-  flex-basis: 100%;
+  flex: 1 1 260px;
 }
 
 .label {
@@ -48,6 +72,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--sm-space-2);
+  padding-block-end: var(--sm-space-3);
 }
 
 .chip {
@@ -88,21 +113,27 @@
   transform: rotate(-1.2deg);
 }
 
-.panel {
-  --tape: var(--sm-tape-2);
-
+.settings,
+.fields {
   display: grid;
-  gap: var(--sm-space-3);
-  margin-block-start: var(--sm-space-3);
-  padding: var(--sm-space-5) var(--sm-space-4) var(--sm-space-4);
-  border: 1.5px solid var(--sm-control-border);
-  border-radius: var(--sm-radius-lg);
-  background: var(--sm-panel);
-  box-shadow: var(--sm-lift);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sm-space-3) var(--sm-space-5);
 }
 
-.panel p {
+.effectName {
+  font-family: var(--sm-font-display);
+  font-size: var(--sm-text-xl);
+}
+
+.fields p {
   margin: 0;
+}
+
+@container controls (width >= 450px) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* The preview stays in view while the settings scroll, unless the window is too short for both. A
@@ -119,7 +150,7 @@
   }
 }
 
-@container (width >= 640px) {
+@container workbench (width >= 640px) {
   .columns {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
@@ -137,8 +168,7 @@
 }
 
 @media (forced-colors: active) {
-  .chip,
-  .panel {
+  .chip {
     border-color: ButtonText;
   }
 

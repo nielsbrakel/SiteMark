@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
 import type { Hex, MarkBase } from '@/core/model/schema';
+import { Button } from '../Button';
+import { CloseIcon } from '../icons';
 import { ColorFields } from './ColorFields';
 import { EffectTabs } from './EffectTabs';
 import type { EffectsOf, TargetKind } from './effect-catalog';
 import styles from './MarkWorkbench.module.css';
 import { TextColorField } from './TextColorField';
+import { useT } from './translate';
 
 /** What one edit changes; the rest of the mark stays as it is. */
 export type MarkChange<T extends TargetKind = TargetKind> = {
@@ -45,12 +48,27 @@ export function MarkWorkbench<T extends TargetKind>({
   groupName,
   onSave,
   preview,
+  caption,
+  onRemove,
   children,
 }: MarkWorkbenchProps<T>): ReactNode {
+  const t = useT();
   return (
     <div className={styles.workbench}>
       <div className={styles.columns}>
-        <div className={styles.preview}>{preview}</div>
+        <div className={styles.preview}>
+          {preview}
+          {(caption || onRemove) && (
+            <div className={styles.caption}>
+              <p>{caption}</p>
+              {onRemove && (
+                <Button variant="quiet" icon={<CloseIcon />} onClick={onRemove}>
+                  {t('optionsRemove')}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
         <div className={styles.controls}>
           <div className={styles.basics}>
             <ColorFields color={color} onSave={(next) => onSave({ color: next })} />

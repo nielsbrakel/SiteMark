@@ -20,6 +20,13 @@ export const EFFECT_NAMES: Readonly<Record<EffectName, MarkFormKey>> = {
   titlePrefix: 'effectTitlePrefix',
   favicon: 'effectFavicon',
 };
+
+/** The effects a mark has, in that order. */
+export function effectsOn(effects: PageEffects | ElementEffects): readonly EffectName[] {
+  const on: Partial<Record<EffectName, unknown>> = effects;
+  return (Object.keys(EFFECT_NAMES) as EffectName[]).filter((name) => on[name] !== undefined);
+}
+
 export type TargetKind = 'page' | 'element';
 
 /** The effects a mark on this target can have. */
