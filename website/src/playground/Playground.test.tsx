@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { axeViolations } from '../../../tests/unit/axe';
+import { byLabel, byRole } from '../../../tests/unit/queries';
 import { pagesForDom, showPage } from '../../tests/unit/page-dom';
 import type { RenderedPage } from '../entry-server';
 import { createWebsiteTranslator, loadCatalogs, type WebsiteTranslator } from '../i18n/website-t';
@@ -107,7 +108,8 @@ describe('REQ-PLAY-001 the playground is the options page’s mark form next to 
 describe('REQ-PLAY-006 input shows the options page’s checks and messages', () => {
   it('refuses a custom color that is not a hex color', async () => {
     render(<Playground t={en.t} />);
-    const field = screen.getByRole('textbox', { name: 'Custom color' });
+    fireEvent.click(byRole('button', { name: 'More colors' }));
+    const field = byLabel('Custom color');
     fireEvent.change(field, { target: { value: 'blue' } });
     fireEvent.blur(field);
     expect(field.getAttribute('aria-invalid')).toBe('true');
@@ -137,7 +139,8 @@ describe('REQ-PLAY-005 the playground is accessible', () => {
     }
     fireEvent.click(screen.getByRole('switch', { name: 'Also mark the Delete customer button' }));
     fireEvent.click(screen.getByRole('switch', { name: 'Outline' }));
-    const hex = screen.getByRole('textbox', { name: 'Custom color' });
+    fireEvent.click(byRole('button', { name: 'More colors' }));
+    const hex = byLabel('Custom color');
     fireEvent.change(hex, { target: { value: 'nope' } });
     fireEvent.blur(hex);
     expect(await axeViolations(container)).toEqual([]);

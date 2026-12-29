@@ -221,6 +221,7 @@ describe('REQ-MARK-012 color presets, a custom hex color and the native picker',
   const swatch = (name: string) =>
     byRole('radio', { name }, byRole('radiogroup', { name: 'Color' }, editor()));
   const customColor = () => byLabel('Custom color', editor());
+  const openCustom = () => fireEvent.click(byRole('button', { name: 'More colors' }, editor()));
   const lastMark = (background: { commands: readonly unknown[] }) =>
     (background.commands.at(-1) as { mark?: { color?: string; textColor?: string } }).mark;
 
@@ -243,6 +244,7 @@ describe('REQ-MARK-012 color presets, a custom hex color and the native picker',
 
   it('saves a custom hex color, lowercased, when the field loses focus', async () => {
     const { background } = await openAt(markHash(ribbon.id));
+    openCustom();
     expect(customColor()).toHaveValue('#c93a2e');
     type(customColor(), '#ABCDEF');
     fireEvent.blur(customColor());
@@ -252,6 +254,7 @@ describe('REQ-MARK-012 color presets, a custom hex color and the native picker',
 
   it('refuses a color that is not a hex value', async () => {
     const { background } = await openAt(markHash(ribbon.id));
+    openCustom();
     type(customColor(), 'red');
     fireEvent.blur(customColor());
     expect(customColor()).toHaveAccessibleDescription(
@@ -262,6 +265,7 @@ describe('REQ-MARK-012 color presets, a custom hex color and the native picker',
 
   it('saves the color picked with the native picker', async () => {
     const { background } = await openAt(markHash(ribbon.id));
+    openCustom();
     type(byLabel('Pick a color', editor()), '#123456');
     await waitFor(() => expect(lastMark(background)?.color).toBe('#123456'));
   });
