@@ -22,6 +22,9 @@ export const EFFECT_NAMES: Readonly<Record<EffectName, MarkFormKey>> = {
 };
 export type TargetKind = 'page' | 'element';
 
+/** The effects a mark on this target can have. */
+export type EffectsOf<T extends TargetKind> = { page: PageEffects; element: ElementEffects }[T];
+
 export const EFFECTS_BY_TARGET: Readonly<Record<TargetKind, readonly EffectName[]>> = {
   page: ['ribbon', 'banner', 'frame', 'tint', 'stripes', 'watermark', 'titlePrefix', 'favicon'],
   element: ['ribbon', 'outline', 'tint', 'stripes'],

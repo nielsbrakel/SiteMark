@@ -1,0 +1,151 @@
+/* The Workbench (D-307): the preview beside the controls, or above them below 640 px of its own width,
+   so the options page and the website lay it out the same. */
+.workbench {
+  container-type: inline-size;
+}
+
+/* Narrow: a flex column, because a sticky item in a grid column can't leave its own row. */
+.columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-space-4);
+}
+
+.preview {
+  --sm-preview-height: 170px;
+
+  min-inline-size: 0;
+}
+
+.controls,
+.effects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sm-space-4);
+}
+
+.effects {
+  gap: var(--sm-space-2);
+}
+
+/* The color and what the mark marks share a row; a text field takes its own. */
+.basics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--sm-space-3) var(--sm-space-5);
+}
+
+.basics > form {
+  flex-basis: 100%;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm-space-2);
+}
+
+.chip {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm-space-1);
+  min-height: 36px;
+  padding: var(--sm-space-1) var(--sm-space-3);
+  border: 1.5px solid var(--sm-control-border);
+  border-radius: var(--sm-radius-md);
+  background: var(--sm-surface-2);
+  color: var(--sm-text);
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--sm-soft);
+}
+
+/* On is the green of an On switch, with a check, so it never relies on the color alone. */
+.chip[data-on='true'] {
+  background: var(--sm-tape-3);
+  color: var(--sm-on-tape);
+}
+
+/* The chosen chip has the coral marker line of a selected segment (D-296), just under it. */
+.chip[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 2px -6px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sm-accent);
+  transform: rotate(-1.2deg);
+}
+
+.panel {
+  --tape: var(--sm-tape-2);
+
+  display: grid;
+  gap: var(--sm-space-3);
+  margin-block-start: var(--sm-space-3);
+  padding: var(--sm-space-5) var(--sm-space-4) var(--sm-space-4);
+  border: 1.5px solid var(--sm-control-border);
+  border-radius: var(--sm-radius-lg);
+  background: var(--sm-panel);
+  box-shadow: var(--sm-lift);
+}
+
+.panel p {
+  margin: 0;
+}
+
+/* The preview stays in view while the settings scroll, unless the window is too short for both. A
+   focused control stops below it instead of under it (WCAG 2.4.11). */
+@media (height >= 700px) {
+  .preview {
+    position: sticky;
+    z-index: 2;
+    top: var(--sm-space-3);
+  }
+
+  .controls :is(button, input) {
+    scroll-margin-block-start: 300px;
+  }
+}
+
+@container (width >= 640px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: var(--sm-space-5);
+  }
+
+  .preview {
+    --sm-preview-height: 260px;
+  }
+
+  .controls :is(button, input) {
+    scroll-margin-block-start: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .chip,
+  .panel {
+    border-color: ButtonText;
+  }
+
+  .chip[aria-selected='true'] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

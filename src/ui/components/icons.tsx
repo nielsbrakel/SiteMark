@@ -41,6 +41,14 @@ export function CloseIcon(props: IconProps): ReactNode {
   );
 }
 
+export function PlusIcon(props: IconProps): ReactNode {
+  return (
+    <Icon {...props}>
+      <path d="M8 3v10M3 8h10" />
+    </Icon>
+  );
+}
+
 export function WarningIcon(props: IconProps): ReactNode {
   return (
     <Icon {...props}>
