@@ -1,13 +1,13 @@
 // biome-ignore-all lint/security/noSecrets: i18n message keys, not secrets
 import { useState } from 'react';
-import { ColorFields } from '@/ui/components/mark-form/ColorFields';
-import { EffectsFieldset } from '@/ui/components/mark-form/EffectsFieldset';
-import { TextColorField } from '@/ui/components/mark-form/TextColorField';
+import type { TargetKind } from '@/ui/components/mark-form/effect-catalog';
+import { type MarkChange, MarkWorkbench } from '@/ui/components/mark-form/MarkWorkbench';
 import { TranslateContext } from '@/ui/components/mark-form/translate';
 import { Switch } from '@/ui/components/Switch';
 import type { IslandProps } from '../islands/island-props';
 import styles from './Playground.module.css';
 import { PlaygroundPreview } from './PlaygroundPreview';
+import { PlaygroundTarget } from './PlaygroundTarget';
 import {
   DEFAULT_ELEMENT_EFFECTS,
   initialPlaygroundState,
@@ -16,63 +16,50 @@ import {
 } from './playground-state';
 
 /**
- * The playground (REQ-PLAY-001): the options page's own mark form, for a page mark and a mark on
- * the sample button (off until asked for, to keep the page calm), next to the mock browser where
- * the extension's own code draws the marks. Nothing is stored (REQ-PLAY-002).
+ * The playground (REQ-PLAY-001): the options page's own mark editor (D-307) around the mock browser
+ * where the extension's own code draws the marks. It edits a page mark, and a mark on the sample
+ * button once asked for, to keep the page calm. Nothing is stored (REQ-PLAY-002).
  */
 export function Playground({ t }: IslandProps) {
   const [state, setState] = useState<PlaygroundState>(initialPlaygroundState);
-  const change = async (next: Partial<PlaygroundState>): Promise<undefined> => {
+  const [target, setTarget] = useState<TargetKind>('page');
+  const change = (next: Partial<PlaygroundState>) =>
     setState((current) => ({ ...current, ...next }));
+  const save = async ({ effects, ...rest }: MarkChange): Promise<undefined> => {
+    const key = target === 'page' ? 'pageEffects' : 'elementEffects';
+    change(effects ? { ...rest, [key]: effects } : rest);
+  };
+  const markButton = (on: boolean) => {
+    change({ elementEffects: on ? DEFAULT_ELEMENT_EFFECTS : undefined });
+    setTarget(on ? 'element' : 'page');
   };
   return (
     <TranslateContext value={t}>
       <div className={styles.playground}>
-        <div className={`sm-tape ${styles.controls}`}>
-          <ColorFields color={state.color} onSave={async (color) => change({ color })} />
-          <TextColorField
-            color={state.color}
-            textColor={state.textColor}
-            onSave={async (textColor) => change({ textColor })}
+        <Switch
+          label={t('websitePlaygroundSwitch')}
+          onText={t('optionsGroupOn')}
+          offText={t('optionsGroupOff')}
+          checked={state.enabled}
+          onChange={(enabled) => change({ enabled })}
+        />
+        <MarkWorkbench
+          target={target}
+          color={state.color}
+          textColor={state.textColor}
+          effects={(target === 'element' && state.elementEffects) || state.pageEffects}
+          groupName={PLAYGROUND_NAME}
+          onSave={save}
+          preview={<PlaygroundPreview t={t} state={state} />}
+        >
+          <PlaygroundTarget
+            t={t}
+            isButtonMarked={state.elementEffects !== undefined}
+            target={target}
+            onMarkButton={markButton}
+            onTarget={setTarget}
           />
-          <EffectsFieldset
-            target="page"
-            effects={state.pageEffects}
-            groupName={PLAYGROUND_NAME}
-            onSave={(pageEffects) => void change({ pageEffects })}
-          />
-          <div className={`sm-tape ${styles.note}`}>
-            <Switch
-              label={t('websitePlaygroundElementMark')}
-              onText={t('optionsGroupOn')}
-              offText={t('optionsGroupOff')}
-              description={t('websitePlaygroundElementHint')}
-              checked={Boolean(state.elementEffects)}
-              onChange={(on) =>
-                void change({ elementEffects: on ? DEFAULT_ELEMENT_EFFECTS : undefined })
-              }
-            />
-            {state.elementEffects && (
-              <EffectsFieldset
-                target="element"
-                effects={state.elementEffects}
-                groupName={PLAYGROUND_NAME}
-                onSave={(elementEffects) => void change({ elementEffects })}
-              />
-            )}
-          </div>
-        </div>
-        <div className={styles.preview}>
-          <Switch
-            label={t('websitePlaygroundSwitch')}
-            onText={t('optionsGroupOn')}
-            offText={t('optionsGroupOff')}
-            checked={state.enabled}
-            onChange={(enabled) => void change({ enabled })}
-            className={styles.master}
-          />
-          <PlaygroundPreview t={t} state={state} />
-        </div>
+        </MarkWorkbench>
       </div>
     </TranslateContext>
   );
