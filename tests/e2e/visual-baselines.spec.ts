@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { fixtureUrl } from './hosts';
 import { waitForMarker } from './marker';
@@ -103,8 +103,27 @@ test('stripes, watermark and a compact banner @visual @REQ-A11Y-007', async ({
   await expect(page).toHaveScreenshot('layered-effects.png', snapshot);
 });
 
+/** The options page at `route`, in a window as high as the page. */
+async function openOptions(
+  context: BrowserContext,
+  extensionId: string,
+  route: string,
+  media: (typeof schemes)[number]['media'],
+): Promise<Page> {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/options.html${route}`);
+  await page.emulateMedia(media);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // Emulate after the load and size the viewport instead of `fullPage`: with Playwright 1.66 a full-page
+  // capture lost the forced-colors emulation (it still matched, but the page rendered in normal colors).
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: 1280, height });
+  return page;
+}
+
 test.describe('the popup and the options page', () => {
   let groupId = '';
+  let markId = '';
 
   test.beforeEach(async ({ context, extensionId }) => {
     const state = await seedSiteGroup(context, extensionId, {
@@ -112,7 +131,9 @@ test.describe('the popup and the options page', () => {
       patterns: ['*://prod.sitemark.test/*'],
       marks: [pageEffects, elementEffects[0] as MarkSeed],
     });
-    groupId = state.siteGroups.at(-1)?.id ?? '';
+    const group = state.siteGroups.at(-1);
+    groupId = group?.id ?? '';
+    markId = group?.marks[0]?.id ?? '';
   });
 
   for (const { name, media } of schemes) {
@@ -132,15 +153,17 @@ test.describe('the popup and the options page', () => {
       context,
       extensionId,
     }) => {
-      const page = await context.newPage();
-      await page.goto(`chrome-extension://${extensionId}/options.html#/groups/${groupId}`);
-      await page.emulateMedia(media);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      // Emulate after the load and size the viewport instead of `fullPage`: with Playwright 1.66 a full-page
-      // capture lost the forced-colors emulation (it still matched, but the page rendered in normal colors).
-      const height = await page.evaluate(() => document.documentElement.scrollHeight);
-      await page.setViewportSize({ width: 1280, height });
+      const page = await openOptions(context, extensionId, `#/groups/${groupId}`, media);
       await expect(page).toHaveScreenshot(`options-group-${name}.png`, snapshot);
+    });
+
+    test(`the mark editor (${name}) @visual @REQ-OPT-003 @REQ-A11Y-007`, async ({
+      context,
+      extensionId,
+    }) => {
+      const route = `#/groups/${groupId}/marks/${markId}`;
+      const page = await openOptions(context, extensionId, route, media);
+      await expect(page).toHaveScreenshot(`options-mark-${name}.png`, snapshot);
     });
   }
 });
