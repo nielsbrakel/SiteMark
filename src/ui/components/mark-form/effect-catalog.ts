@@ -47,6 +47,13 @@ export function nameRibbon(groupName: string): Ribbon {
   return { text: nameText(groupName, EFFECT_TEXT_MAX.ribbon), corner: 'top-right' };
 }
 
+/** What a mark on an element starts with. */
+export const DEFAULT_OUTLINE: NonNullable<ElementEffects['outline']> = {
+  widthPx: 2,
+  style: 'solid',
+  pulse: false,
+};
+
 /** An effect as it starts when turned on; texts start as the site group's name. */
 export function defaultEffect(name: EffectName, target: TargetKind, groupName: string): unknown {
   switch (name) {
@@ -67,7 +74,7 @@ export function defaultEffect(name: EffectName, target: TargetKind, groupName: s
     case 'favicon':
       return {};
     case 'outline':
-      return { widthPx: 2, style: 'solid', pulse: false };
+      return DEFAULT_OUTLINE;
     default:
       return assertNever(name);
   }

@@ -11,10 +11,9 @@ export const SHARED_MESSAGE_KEYS = [
   ...MARK_FORM_KEYS,
   // The store name "SiteMark Environment Indicator": the home page's JSON-LD alternateName (D-300).
   'extName',
-  // The playground's choice between its page mark and its element mark.
-  'optionsTarget',
-  'optionsTargetPage',
-  'optionsTargetElement',
+  // The heading of the playground's mark cards, and its page mark.
+  'optionsMarks',
+  'optionsWholePage',
   'markerCollapseBanner',
   'markerExpandBanner',
   'themeSystem',

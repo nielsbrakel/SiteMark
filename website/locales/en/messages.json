@@ -490,12 +490,16 @@
     }
   },
   "websitePlaygroundSummaryElement": {
-    "message": "The Delete customer button has $EFFECTS$.",
-    "description": "Playground: read out by screen readers when the preview changes. EFFECTS is a list of lowercase effect names.",
+    "message": "The Delete customer button has $EFFECTS$ in $COLOR$.",
+    "description": "Playground: read out by screen readers when the preview changes. EFFECTS is a list of lowercase effect names, COLOR a lowercase color name or a hex color.",
     "placeholders": {
       "effects": {
         "content": "$1",
         "example": "outline, stripes"
+      },
+      "color": {
+        "content": "$2",
+        "example": "red"
       }
     }
   },
@@ -562,12 +566,8 @@
     "description": "Changelog page: shown while CHANGELOG.md has no release yet."
   },
   "websitePlaygroundElementMark": {
-    "message": "Also mark the Delete customer button",
-    "description": "Playground: switch that adds a mark to the sample page's Delete customer button, with its own effects below it."
-  },
-  "websitePlaygroundElementHint": {
-    "message": "Adds an outline, tint or stripes to just this button.",
-    "description": "Playground: help text under the switch that marks the sample page's Delete customer button."
+    "message": "Mark the Delete customer button",
+    "description": "Playground: button that adds a mark to the sample page's Delete customer button and opens its card."
   },
   "websitePlaygroundDeleteButton": {
     "message": "Delete customer",

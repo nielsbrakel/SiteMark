@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import type { MarkId } from '@/core/ids';
-import { isFocusLost } from './use-removal-focus';
+import { isFocusLost } from '@/ui/components/focus-lost';
 
 /**
  * When the open mark's editor closes (its Close link, Back) and takes focus with it, focus goes to

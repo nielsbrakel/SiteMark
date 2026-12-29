@@ -490,12 +490,16 @@
     }
   },
   "websitePlaygroundSummaryElement": {
-    "message": "De knop Klant verwijderen heeft $EFFECTS$.",
-    "description": "Playground: read out by screen readers when the preview changes. EFFECTS is a list of lowercase effect names.",
+    "message": "De knop Klant verwijderen heeft $EFFECTS$ in $COLOR$.",
+    "description": "Playground: read out by screen readers when the preview changes. EFFECTS is a list of lowercase effect names, COLOR a lowercase color name or a hex color.",
     "placeholders": {
       "effects": {
         "content": "$1",
         "example": "outline, stripes"
+      },
+      "color": {
+        "content": "$2",
+        "example": "red"
       }
     }
   },
@@ -562,12 +566,8 @@
     "description": "Changelog page: shown while CHANGELOG.md has no release yet."
   },
   "websitePlaygroundElementMark": {
-    "message": "Markeer ook de knop Klant verwijderen",
-    "description": "Playground: switch that adds a mark to the sample page's Delete customer button, with its own effects below it."
-  },
-  "websitePlaygroundElementHint": {
-    "message": "Voegt een omlijning, tint of strepen toe aan alleen deze knop.",
-    "description": "Playground: help text under the switch that marks the sample page's Delete customer button."
+    "message": "Markeer de knop Klant verwijderen",
+    "description": "Playground: button that adds a mark to the sample page's Delete customer button and opens its card."
   },
   "websitePlaygroundDeleteButton": {
     "message": "Klant verwijderen",

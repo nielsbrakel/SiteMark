@@ -11,19 +11,13 @@ export const PLAYGROUND_ADDRESS = 'https://shop.example.com/';
 const BUTTON_SELECTOR = '#delete-customer';
 
 /** The playground's own site group (REQ-PLAY-002): never stored, only composed. */
-export function playgroundGroup({
-  color,
-  textColor,
-  pageEffects,
-  elementEffects,
-}: PlaygroundState): SiteGroup {
-  const base = { enabled: true, color, textColor } as const;
+export function playgroundGroup({ page, element }: PlaygroundState): SiteGroup {
   const marks: Mark[] = [
-    { ...base, id: 'playPage0001' as MarkId, target: { kind: 'page' }, effects: pageEffects },
+    { ...page, enabled: true, id: 'playPage0001' as MarkId, target: { kind: 'page' } },
   ];
-  if (elementEffects) {
+  if (element) {
     const target = { kind: 'element', selector: BUTTON_SELECTOR } as const;
-    marks.push({ ...base, id: 'playElem0001' as MarkId, target, effects: elementEffects });
+    marks.push({ ...element, enabled: true, id: 'playElem0001' as MarkId, target });
   }
   return {
     id: 'playground01' as SiteGroupId,

@@ -1,11 +1,7 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
+import { isFocusLost } from '@/ui/components/focus-lost';
 
 type Removed = { readonly id: string; readonly index: number };
-
-/** True when the focused element went away and focus fell back to the page (WCAG 2.4.3). */
-export function isFocusLost(): boolean {
-  return document.activeElement === null || document.activeElement === document.body;
-}
 
 export type RemovalFocus = {
   /** The list that holds the Remove buttons (each marked with `data-remove`). */

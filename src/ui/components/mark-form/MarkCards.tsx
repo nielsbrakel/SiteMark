@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import type { ElementEffects, Hex, PageEffects } from '@/core/model/schema';
+import { isFocusLost } from '../focus-lost';
 import { useTabs } from '../roving';
 import { EFFECT_NAMES, effectsOn, type TargetKind } from './effect-catalog';
 import styles from './MarkCards.module.css';
@@ -17,7 +18,7 @@ export type MarkCard = {
 };
 
 export type MarkCardsProps = {
-  /** The id of the heading that names the cards. */
+  /** The id of the heading that names the cards; it takes focus when the last mark goes (tabIndex -1). */
   readonly labelledBy: string;
   readonly cards: readonly MarkCard[];
   /** The mark that is open in the panel. */
@@ -38,6 +39,23 @@ function EffectHint({ effects }: Pick<MarkCard, 'effects'>): ReactNode {
 }
 
 /**
+ * Adding or removing a mark takes away the control that did it: focus then goes to the card that
+ * opened, or to the heading when no mark is left (WCAG 2.4.3). Never on the first render.
+ */
+function useOpenedCardFocus(selectedId: string | undefined, headingId: string) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const shown = useRef(selectedId);
+  useEffect(() => {
+    if (shown.current === selectedId) return;
+    shown.current = selectedId;
+    if (!isFocusLost()) return;
+    const card = rowRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    (card ?? document.getElementById(headingId))?.focus();
+  }, [selectedId, headingId]);
+  return rowRef;
+}
+
+/**
  * A site group's marks as picture cards (D-308), shared by the options page and the playground: a tab
  * list whose one panel is the open mark's editor, so choosing a card swaps the editor in place.
  */
@@ -54,9 +72,10 @@ export function MarkCards({
     const card = cards[index];
     if (card) onSelect(card.id);
   });
+  const rowRef = useOpenedCardFocus(selectedId, labelledBy);
   return (
     <>
-      <div className={styles.row}>
+      <div ref={rowRef} className={styles.row}>
         {cards.length > 0 && (
           <div role="tablist" aria-labelledby={labelledBy} className={styles.cards}>
             {cards.map((card, index) => (
