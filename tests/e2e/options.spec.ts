@@ -136,6 +136,29 @@ test.describe('REQ-OPT-003 the mark editor is easy to find and use (D-307)', () 
     await expect(card(page, /^Whole page/)).toBeFocused();
   });
 
+  test('Back leaves the site group instead of walking through its cards (D-308)', {
+    tag: '@REQ-OPT-003',
+  }, async ({ context, extensionId }) => {
+    const element = {
+      ...aRibbonMark('SAVE'),
+      target: { kind: 'element', selector: '#save' },
+    } as const;
+    const { siteGroups } = await seedSiteGroup(context, extensionId, {
+      name: 'Production',
+      patterns: ['*://prod.sitemark.test/*'],
+      marks: [aRibbonMark('PROD'), element],
+    });
+    const page = await context.newPage();
+    await page.goto(`chrome-extension://${extensionId}/options.html#/settings`);
+    await page.goto(`chrome-extension://${extensionId}/options.html#/groups/${siteGroups[0]?.id}`);
+    await card(page, /^#save/).click();
+    await expect(page).toHaveURL(/\/marks\//);
+    await card(page, /^Whole page/).click();
+    await expect(card(page, /^Whole page/)).toHaveAttribute('aria-selected', 'true');
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 2, name: 'Settings' })).toBeVisible();
+  });
+
   test('keeps the preview in view on a phone without covering the focused control', {
     tag: ['@REQ-OPT-003', '@REQ-A11Y-012'],
   }, async ({ context, extensionId }) => {

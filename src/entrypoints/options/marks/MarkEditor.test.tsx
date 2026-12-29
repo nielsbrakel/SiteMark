@@ -98,7 +98,11 @@ describe('REQ-OPT-003 REQ-OPT-002 the marks are cards on the site group’s page
 
 describe('REQ-OPT-003 one mark for the whole page, and one per element (D-308)', () => {
   const elementsOnly = aSiteGroup({ name: 'Production site', marks: [outline] });
-  const newSelector = () => byLabel('CSS selector', byRole('form', { name: 'Add element' }));
+  const newSelector = () =>
+    byLabel(
+      'CSS selector',
+      byRole('button', { name: 'Add element' }).closest('form') as HTMLElement,
+    );
   const addElement = (selector: string) => {
     type(newSelector(), selector);
     fireEvent.submit(newSelector());
@@ -149,6 +153,14 @@ describe('REQ-OPT-003 one mark for the whole page, and one per element (D-308)',
     expect(newSelector()).toHaveValue('');
   });
 
+  it('keeps a selector that is typed but not added when another mark goes', async () => {
+    await openAt(groupHash());
+    type(newSelector(), '#half');
+    fireEvent.click(byRole('button', { name: 'Remove mark' }, editor()));
+    await waitFor(() => expect(cardTexts()).toEqual(['#appOutline']));
+    expect(newSelector()).toHaveValue('#half');
+  });
+
   it('refuses a new element without a valid selector, and says why', async () => {
     const { background } = await openAt(groupHash());
     addElement('div[');
@@ -163,7 +175,7 @@ describe('REQ-OPT-003 one mark for the whole page, and one per element (D-308)',
     const frame = aPageMark({ color: '#1f6feb' as Hex, effects: { frame: { widthPx: 6 } } });
     const older = aSiteGroup({ name: 'From 1.3.0', marks: [aPageMark(), outline, frame] });
     const { background } = await openAt(markHash(frame.id, older), older);
-    expect(cardTexts()).toEqual(['Whole pageRibbon', 'Whole pageFrame', '#appOutline']);
+    expect(cardTexts()).toEqual(['Whole pageRibbon', 'Whole page 2Frame', '#appOutline']);
     expect(addWholePage()).toBeNull();
     expect(byRole('slider', { name: 'Frame width' }, editor())).toHaveValue('6');
     fireEvent.click(byRole('button', { name: 'Remove mark' }, editor()));

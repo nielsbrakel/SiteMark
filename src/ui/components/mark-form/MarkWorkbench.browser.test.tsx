@@ -5,6 +5,7 @@ import { page } from 'vitest/browser';
 import type { Hex } from '@/core/model/schema';
 import en from '../../../../public/_locales/en/messages.json';
 import { byRole } from '../../../../tests/unit/queries';
+import { type MarkCard, MarkCards } from './MarkCards';
 import { MarkWorkbench } from './MarkWorkbench';
 import { TranslateContext } from './translate';
 
@@ -77,5 +78,50 @@ describe('REQ-OPT-003 REQ-MARK-013 the preview stays next to what you change', (
     const before = chips();
     fireEvent.click(byRole('tab', { name: 'Favicon' }));
     expect(chips().toJSON()).toEqual(before.toJSON());
+  });
+});
+
+describe('REQ-OPT-003 a chosen card shows its editor (D-308)', () => {
+  const cards: MarkCard[] = Array.from({ length: 12 }, (_, n) => ({
+    id: `mark-${n}`,
+    name: `Mark ${n}`,
+    target: 'page',
+    color: '#c93a2e' as Hex,
+    effects: { frame: { widthPx: 4 } },
+  }));
+
+  function openCards(width: number, height: number, shown: number) {
+    return page.viewport(width, height).then(() =>
+      render(
+        <TranslateContext value={(key) => en[key].message}>
+          <h3 id="marks">Marks</h3>
+          <MarkCards
+            labelledBy="marks"
+            cards={cards.slice(0, shown)}
+            selectedId="mark-0"
+            onSelect={() => undefined}
+            actions={null}
+          >
+            <div data-testid="tall" />
+          </MarkCards>
+        </TranslateContext>,
+      )
+        .getByTestId('tall')
+        .style.setProperty('height', '900px'),
+    );
+  }
+  const panel = () => box(byRole('tabpanel'));
+
+  it('scrolls to the editor when the cards pushed it out of sight', async () => {
+    await openCards(360, 740, 12);
+    expect(panel().top).toBeGreaterThan(740);
+    fireEvent.click(byRole('tab', { name: /^Mark 1 ?Frame/ }));
+    expect(panel().top).toBeLessThan(370);
+  });
+
+  it('stays put when the editor is in sight', async () => {
+    await openCards(1240, 800, 2);
+    fireEvent.click(byRole('tab', { name: /^Mark 1/ }));
+    expect(scrollY).toBe(0);
   });
 });
