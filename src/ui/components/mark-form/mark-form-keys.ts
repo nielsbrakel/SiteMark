@@ -24,6 +24,7 @@ export const MARK_FORM_KEYS = [
   'optionsCustomColor',
   'optionsCustomTextColor',
   'optionsPickColor',
+  'optionsMoreColors',
   'optionsHexInvalid',
   'optionsTextColor',
   'optionsTextAuto',
