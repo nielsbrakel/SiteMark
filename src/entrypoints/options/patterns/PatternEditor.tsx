@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import type { SiteGroup } from '@/core/model/schema';
 import { t } from '@/lib/i18n/browser-source';
+import { Fold } from '@/ui/components/Fold';
 import { HelpTip } from '@/ui/HelpTip';
 import type { Notify } from '../notify';
+import styles from '../Pane.module.css';
 import { PatternSection } from './PatternSection';
 import { UrlTester } from './UrlTester';
 import { useAddPattern } from './use-add-pattern';
@@ -22,16 +24,19 @@ export function PatternEditor({
   const patterns = useAddPattern(group.id, 'patterns');
   const excludes = useAddPattern(group.id, 'excludes');
   return (
-    <>
+    <div className={styles.columns}>
       <PatternSection
         group={group}
         form={patterns}
         notify={notify}
+        startsOpen={group.patterns.length === 0}
         intro={
           <HelpTip topic="url-patterns" text="helpUrlPatternsLead" link="helpUrlPatternsLink" />
         }
       >
-        <UrlTester group={group} draft={patterns.input} />
+        <Fold label={t('optionsTestUrl')}>
+          <UrlTester group={group} draft={patterns.input} />
+        </Fold>
       </PatternSection>
       <PatternSection
         group={group}
@@ -39,6 +44,6 @@ export function PatternEditor({
         notify={notify}
         intro={<p>{t('optionsExcludesHelp')}</p>}
       />
-    </>
+    </div>
   );
 }

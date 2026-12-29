@@ -4,7 +4,7 @@ import { t } from '@/lib/i18n/browser-source';
 import { Button } from '@/ui/components/Button';
 import { Field } from '@/ui/components/Field';
 import { Segmented } from '@/ui/components/Segmented';
-import styles from './PatternEditor.module.css';
+import styles from '../Form.module.css';
 import { LIST_TEXT } from './pattern-lists';
 import type { AddPattern } from './use-add-pattern';
 

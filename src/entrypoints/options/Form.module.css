@@ -1,0 +1,14 @@
+/* A form that adds something with an explicit button: a site group, a pattern, a mark on an element. */
+.form {
+  display: grid;
+  gap: var(--sm-space-3);
+  justify-items: start;
+}
+
+.form > * {
+  justify-self: stretch;
+}
+
+.form > button {
+  justify-self: start;
+}

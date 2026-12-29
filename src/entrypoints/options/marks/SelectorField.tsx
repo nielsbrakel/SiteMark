@@ -4,7 +4,7 @@ import { AutosaveField } from '@/ui/components/mark-form/AutosaveField';
 import { isValidSelector } from './selector';
 
 export type SelectorFieldProps = {
-  /** The stored selector; empty for a page mark that is becoming an element mark. */
+  /** The stored selector. */
   readonly selector: string;
   /** Saves a valid, changed selector; returns the refusal text, if any. */
   readonly onSave: (selector: string) => Promise<string | undefined>;

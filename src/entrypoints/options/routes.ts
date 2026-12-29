@@ -3,7 +3,7 @@ import type { Mark, SiteGroup } from '@/core/model/schema';
 import { formatOptionsRoute, type OptionsRoute } from '@/core/options-route';
 
 /** The link to a route, e.g. `#/groups/grp-00000001`. */
-export function hrefOf(route: OptionsRoute): string {
+function hrefOf(route: OptionsRoute): string {
   return `#${formatOptionsRoute(route)}`;
 }
 
@@ -29,8 +29,8 @@ export function selectedGroup(
   return groups.find((group) => group.id === route.groupId) ?? groups[0];
 }
 
-/** The mark whose editor is open (`#/groups/:id/marks/:markId`), if its site group still has it. */
-export function openMark(
+/** The mark a link names (`#/groups/:id/marks/:markId`), if its site group still has it. */
+export function linkedMark(
   route: OptionsRoute | undefined,
   group: SiteGroup | undefined,
 ): Mark | undefined {

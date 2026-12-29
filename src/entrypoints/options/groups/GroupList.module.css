@@ -44,12 +44,6 @@
   background: var(--sm-soft);
 }
 
-.add {
-  display: grid;
-  gap: var(--sm-space-2);
-  justify-items: start;
-}
-
 .state {
   font-size: var(--sm-text-sm);
   color: var(--sm-text-muted);
@@ -58,4 +52,12 @@
 .state[data-on='true'] {
   color: var(--sm-accent-text);
   font-weight: 600;
+}
+
+/* The Move buttons of a group that isn't open stay out of the way until it is hovered or focused. They
+   keep their place, and assistive technology and touch screens always have them (REQ-A11Y-010). */
+@media (hover: hover) {
+  .row:not(:hover, :focus-within, :has([aria-current='page'])) button {
+    opacity: 0;
+  }
 }

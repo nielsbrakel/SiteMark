@@ -1,15 +1,13 @@
-.editor {
-  display: grid;
-  gap: var(--sm-space-3);
-  min-width: 0;
-}
-
 .list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
   gap: var(--sm-space-2);
+}
+
+.list:empty {
+  display: none;
 }
 
 .item {
@@ -38,20 +36,6 @@
 .origins {
   font-size: var(--sm-text-xs);
   color: var(--sm-text-muted);
-}
-
-.form {
-  display: grid;
-  gap: var(--sm-space-3);
-  justify-items: start;
-}
-
-.form > * {
-  justify-self: stretch;
-}
-
-.form > button {
-  justify-self: start;
 }
 
 .granted,

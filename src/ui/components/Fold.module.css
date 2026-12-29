@@ -1,0 +1,28 @@
+/* Folded it is a button; open it takes the whole row. */
+.fold[open] {
+  flex-basis: 100%;
+}
+
+.summary {
+  composes: button from './Button.module.css';
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The plus turns into a cross: another click folds it again. */
+.fold[open] > .summary svg {
+  transform: rotate(45deg);
+}
+
+.content {
+  padding-block-start: var(--sm-space-3);
+}
+
+@media (forced-colors: active) {
+  .summary {
+    border-color: ButtonText;
+  }
+}

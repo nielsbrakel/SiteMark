@@ -1,5 +1,5 @@
 /* A 72 x 48 page: two lines of text and a button. An effect covers its nearest positioned box: the
-   page, or the button for an element mark. */
+   page, or the button for an element mark. `contain` clips a ribbon that crosses a corner. */
 .picture {
   position: relative;
   flex: none;
@@ -9,7 +9,7 @@
   width: 72px;
   height: 48px;
   padding: 11px 24px 0 9px;
-  overflow: hidden;
+  contain: paint;
   border: 1.5px solid var(--sm-control-border);
   border-radius: var(--sm-radius-md);
   background: var(--sm-surface);

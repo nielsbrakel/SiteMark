@@ -3,8 +3,8 @@ import { t } from '@/lib/i18n/browser-source';
 import { Button } from '@/ui/components/Button';
 import { Field } from '@/ui/components/Field';
 import { commandErrorText } from '../command-error';
+import styles from '../Form.module.css';
 import { sendTracked } from '../save-status';
-import styles from './GroupList.module.css';
 
 export type AddGroupFormProps = {
   /** Called with the revision that added the group, so the page can open it. */
@@ -31,7 +31,7 @@ export function AddGroupForm({ onAdded }: AddGroupFormProps): ReactNode {
     onAdded(result.value.revision);
   };
   return (
-    <form className={styles.add} onSubmit={(event) => void add(event)}>
+    <form className={styles.form} onSubmit={(event) => void add(event)}>
       <Field label={t('optionsNewGroup')} {...(error && { error })}>
         {(control) => (
           <input
