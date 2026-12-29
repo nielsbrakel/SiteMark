@@ -52,9 +52,33 @@ test.describe('REQ-GRP-004 reorder site groups by drag and drop', () => {
   });
 });
 
+test.describe('REQ-A11Y-010 the Move buttons stay out of the way until a group needs them (D-308)', () => {
+  test('they show for the open group, and for another one on hover or focus', {
+    tag: '@REQ-A11Y-010',
+  }, async ({ context, extensionId }) => {
+    await seedGroups(context, extensionId, ['Production', 'Staging']);
+    const page = await context.newPage();
+    await page.goto(`chrome-extension://${extensionId}/options.html#/`);
+    const staging = page.getByRole('button', { name: 'Move “Staging” up' });
+    const production = page.getByRole('button', { name: 'Move “Production” down' });
+    await expect(production).toHaveCSS('opacity', '1');
+    await expect(staging).toHaveCSS('opacity', '0');
+    await siteGroupLinks(page).filter({ hasText: 'Staging' }).hover();
+    await expect(staging).toHaveCSS('opacity', '1');
+    await page.mouse.move(0, 0);
+    await expect(staging).toHaveCSS('opacity', '0');
+    await siteGroupLinks(page).filter({ hasText: 'Staging' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(staging).toHaveCSS('opacity', '1');
+    await expect(staging).toBeFocused();
+  });
+});
+
 test.describe('REQ-OPT-003 the mark editor is easy to find and use (D-307)', () => {
-  const editor = (page: Page) => page.getByRole('region', { name: 'Edit mark' });
-  const chip = (page: Page, name: string) => editor(page).getByRole('tab', { name });
+  const marks = (page: Page) => page.getByRole('region', { name: 'Marks' });
+  const card = (page: Page, name: RegExp) =>
+    marks(page).getByRole('tablist', { name: 'Marks' }).getByRole('tab', { name });
+  const chip = (page: Page, name: string) => marks(page).getByRole('tab', { name, exact: true });
 
   async function openGroup(context: BrowserContext, extensionId: string) {
     const state = await seedGroups(context, extensionId, ['Production']);
@@ -65,14 +89,13 @@ test.describe('REQ-OPT-003 the mark editor is easy to find and use (D-307)', () 
     return page;
   }
 
-  test('a mark opens with its preview, colors and effects in view, and saves what changes', {
+  test('the first mark is open with its preview, colors and effects in view, and saves what changes', {
     tag: '@REQ-OPT-003',
   }, async ({ context, extensionId }) => {
     const page = await openGroup(context, extensionId);
     await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(page.getByRole('link', { name: 'Edit “Page · Ribbon”' })).toBeInViewport();
-    await page.getByRole('link', { name: 'Edit “Page · Ribbon”' }).click();
     for (const part of [
+      card(page, /^Whole page/),
       page.getByRole('figure', { name: 'Preview' }),
       page.getByRole('radiogroup', { name: 'Color', exact: true }),
       page.getByRole('tablist', { name: 'Effects' }),
@@ -85,26 +108,32 @@ test.describe('REQ-OPT-003 the mark editor is easy to find and use (D-307)', () 
     await expect
       .poll(async () => (await storedState(page)).siteGroups[0]?.marks[0]?.effects)
       .toEqual({ ribbon: { text: 'PRODUCTION', corner: 'top-right' }, frame: { widthPx: 4 } });
+    await expect(card(page, /^Whole page/)).toContainText('2 effects');
   });
 
-  test('works from the keyboard: chips, switch, and back to the Edit link', {
+  test('adds a mark on an element and removes it again, all from the keyboard (D-308)', {
     tag: ['@REQ-OPT-003', '@REQ-A11Y-002'],
   }, async ({ context, extensionId }) => {
     const page = await openGroup(context, extensionId);
-    await page.getByRole('link', { name: 'Edit “Page · Ribbon”' }).focus();
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'Edit mark' })).toBeFocused();
-    await expect(chip(page, 'Ribbon On')).toBeVisible();
-    await chip(page, 'Ribbon On').focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(chip(page, 'Banner')).toBeFocused();
+    await expect(card(page, /^Whole page/)).toBeVisible();
+    await card(page, /^Whole page/).focus();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('switch', { name: 'Banner' })).toBeFocused();
-    await page.keyboard.press('Space');
-    await expect(page.getByRole('textbox', { name: 'Banner text' })).toHaveValue('Production');
-    await page.getByRole('link', { name: 'Back to “Production”' }).focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('link', { name: 'Edit “Page · Ribbon, Banner”' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('textbox', { name: 'CSS selector' })).toBeFocused();
+    await page.keyboard.type('#delete');
+    await page.keyboard.press('Enter');
+    await expect(card(page, /^#delete/)).toBeFocused();
+    await expect(card(page, /^#delete/)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('textbox', { name: 'CSS selector' })).toHaveValue('#delete');
+    await page.keyboard.press('ArrowLeft');
+    await expect(card(page, /^Whole page/)).toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'Ribbon text' })).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('button', { name: 'Remove mark' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(card(page, /^#delete/)).toHaveCount(0);
+    await expect(card(page, /^Whole page/)).toBeFocused();
   });
 
   test('keeps the preview in view on a phone without covering the focused control', {
@@ -112,7 +141,6 @@ test.describe('REQ-OPT-003 the mark editor is easy to find and use (D-307)', () 
   }, async ({ context, extensionId }) => {
     const page = await openGroup(context, extensionId);
     await page.setViewportSize({ width: 360, height: 740 });
-    await page.getByRole('link', { name: 'Edit “Page · Ribbon”' }).click();
     const custom = page.getByRole('radio', { name: 'Custom' });
     await expect(custom).toBeVisible();
     await custom.scrollIntoViewIfNeeded();
@@ -125,7 +153,7 @@ test.describe('REQ-OPT-003 the mark editor is easy to find and use (D-307)', () 
       const covered = await page.evaluate(() => {
         const focused = document.activeElement as HTMLElement;
         const figure = document.querySelector('figure') as HTMLElement;
-        if (!focused.closest('section') || figure.contains(focused)) return false;
+        if (!focused.closest('[role="tabpanel"]') || figure.contains(focused)) return false;
         const { top, bottom } = focused.getBoundingClientRect();
         const cover = figure.getBoundingClientRect();
         return bottom > cover.top && top < cover.bottom;

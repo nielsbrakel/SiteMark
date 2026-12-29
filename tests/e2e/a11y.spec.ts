@@ -55,7 +55,7 @@ function optionsViews(groupId: string, markId: string): View[] {
     {
       name: 'the mark editor',
       path: `options.html#/groups/${groupId}/marks/${markId}`,
-      ready: (page) => page.getByRole('region', { name: 'Edit mark' }),
+      ready: (page) => page.getByRole('tablist', { name: 'Effects' }),
     },
     {
       name: 'the settings',
@@ -139,8 +139,10 @@ test.describe('REQ-A11Y-012 the options page reflows at 320 px and works at 200 
     await expect(sidebar.getByRole('link')).toHaveText(['Staging', 'Production']);
     await sidebar.getByRole('button', { name: 'Move “Production” up' }).click();
     await expect(sidebar.getByRole('link')).toHaveText(['Production', 'Staging']);
-    await page.getByRole('link', { name: 'Edit “Page · Ribbon”' }).click();
-    await expect(page.getByRole('region', { name: 'Edit mark' })).toBeInViewport();
+    const card = page.getByRole('tab', { name: /^Whole page/ });
+    await expect(card).toBeVisible();
+    await card.click();
+    await expect(page.getByRole('radiogroup', { name: 'Color', exact: true })).toBeVisible();
     expect(await reflowProblems(page)).toEqual([]);
   });
 });

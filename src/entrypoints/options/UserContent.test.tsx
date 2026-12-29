@@ -67,21 +67,18 @@ describe('REQ-I18N-003 the options page shows user content as typed, never trans
     );
     expect(byLabel('Name', pane())).toHaveValue('popupMarkThisSite');
     expect(pane()).toHaveTextContent('https://optionsTitle.example.com/*');
-    const marks = within(byRole('list', { name: 'Marks' }))
-      .getAllByRole('listitem')
-      .map((item) => item.querySelector('[data-summary]')?.textContent);
-    expect(marks).toEqual(['optionsDelete · Page · Ribbon', 'Element · #optionsEdit · Outline']);
+    const marks = within(byRole('tablist', { name: 'Marks' }))
+      .getAllByRole('tab')
+      .map((card) => card.textContent);
+    expect(marks).toEqual(['optionsDeleteRibbon', '#optionsEditOutline']);
   });
 
-  it('shows the group name and the mark’s texts literally in the mark editor', async () => {
+  it('shows the mark’s texts literally in the mark editor', async () => {
     await openAt(`#/groups/${named.id}/marks/${asKey.id}`);
-    const editor = byRole('region', { name: 'Edit mark' });
-    expect(byRole('link', { name: 'Back to “popupMarkThisSite”' }, editor).textContent).toContain(
-      'popupMarkThisSite',
+    expect(byLabel('Ribbon text', pane())).toHaveValue('popupTitle');
+    expect(pane().querySelector('[data-summary]')?.textContent ?? '').toBe(
+      'optionsDelete · Whole page · Ribbon',
     );
-    expect(byLabel('Ribbon text', editor)).toHaveValue('popupTitle');
-    expectUntranslated('popupMarkThisSite', editor);
-    expectUntranslated('optionsDelete', editor);
   });
 
   it('keeps page translators away from names, patterns, labels and selectors', async () => {
