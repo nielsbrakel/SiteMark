@@ -123,7 +123,7 @@ async function openOptions(
 
 test.describe('the popup and the options page', () => {
   let groupId = '';
-  let markId = '';
+  let elementMarkId = '';
 
   test.beforeEach(async ({ context, extensionId }) => {
     const state = await seedSiteGroup(context, extensionId, {
@@ -133,7 +133,7 @@ test.describe('the popup and the options page', () => {
     });
     const group = state.siteGroups.at(-1);
     groupId = group?.id ?? '';
-    markId = group?.marks[0]?.id ?? '';
+    elementMarkId = group?.marks[1]?.id ?? '';
   });
 
   for (const { name, media } of schemes) {
@@ -157,11 +157,11 @@ test.describe('the popup and the options page', () => {
       await expect(page).toHaveScreenshot(`options-group-${name}.png`, snapshot);
     });
 
-    test(`the mark editor (${name}) @visual @REQ-OPT-003 @REQ-A11Y-007`, async ({
+    test(`the editor of an element mark (${name}) @visual @REQ-OPT-003 @REQ-A11Y-007`, async ({
       context,
       extensionId,
     }) => {
-      const route = `#/groups/${groupId}/marks/${markId}`;
+      const route = `#/groups/${groupId}/marks/${elementMarkId}`;
       const page = await openOptions(context, extensionId, route, media);
       await expect(page).toHaveScreenshot(`options-mark-${name}.png`, snapshot);
     });
