@@ -89,6 +89,55 @@ describe('REQ-OPT-003 a card per mark, with one mark open under them (D-308)', (
   });
 });
 
+/** Shows `marks` and opens `selectedId`, like a host does after an add or a remove. */
+function Changing({ marks }: { readonly marks: readonly MarkCard[] }) {
+  return (
+    <TranslateContext value={(key) => key}>
+      <h3 id="marks" tabIndex={-1}>
+        Marks
+      </h3>
+      <MarkCards
+        labelledBy="marks"
+        cards={marks}
+        selectedId={marks.at(-1)?.id}
+        onSelect={() => undefined}
+        actions={<input aria-label="Elsewhere" />}
+      >
+        <button key={marks.length} type="button">
+          Remove
+        </button>
+      </MarkCards>
+    </TranslateContext>
+  );
+}
+
+describe('REQ-A11Y-002 focus stays with the marks when one is added or removed (WCAG 2.4.3)', () => {
+  const show = (marks: MarkCard[]) => render(<Changing marks={marks} />).rerender;
+  const pressRemove = () => act(() => byRole('button', { name: 'Remove' }).focus());
+
+  it('focuses the card that opens when the focused control went away', () => {
+    const rerender = show([PAGE, BUTTON]);
+    expect(document.body).toHaveFocus();
+    pressRemove();
+    rerender(<Changing marks={[PAGE]} />);
+    expect(card(/^Whole page/)).toHaveFocus();
+  });
+
+  it('focuses the heading when no mark is left', () => {
+    const rerender = show([PAGE]);
+    pressRemove();
+    rerender(<Changing marks={[]} />);
+    expect(byRole('heading', { name: 'Marks' })).toHaveFocus();
+  });
+
+  it('leaves focus alone while something else has it', () => {
+    const rerender = show([PAGE]);
+    act(() => byRole('textbox', { name: 'Elsewhere' }).focus());
+    rerender(<Changing marks={[PAGE, BUTTON]} />);
+    expect(byRole('textbox', { name: 'Elsewhere' })).toHaveFocus();
+  });
+});
+
 describe('REQ-A11Y-003 REQ-A11Y-002 the cards work from the keyboard', () => {
   it('opens the next card with an arrow key and keeps one card in the tab order', () => {
     open();

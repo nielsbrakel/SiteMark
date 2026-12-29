@@ -70,18 +70,20 @@ describe('REQ-PLAY-002 the extension draws the playground marks in the mock brow
     expect(marks().querySelector('.sm-watermark__plane')).not.toBeNull();
   });
 
-  it('outlines the sample button once its mark is on, and drops the page ribbon with its switch', () => {
+  it('outlines the sample button once it has a mark, and drops the page ribbon with its switch', () => {
     render(createElement(Playground, { t: en.t }));
     expect(marks().querySelector('.sm-outline')).toBeNull();
-    flip('Also mark the Delete customer button');
+    fireEvent.click(byRole('button', { name: 'Mark the Delete customer button' }));
     const outline = marks().querySelector('.sm-outline')?.getBoundingClientRect();
-    const button = screen.getByText('Delete customer').getBoundingClientRect();
+    const button = screen
+      .getByText('Delete customer', { selector: 'figure *' })
+      .getBoundingClientRect();
     expect(button.width).toBeGreaterThan(0);
     expect(outline?.left).toBeLessThanOrEqual(button.left);
     expect(outline?.top).toBeLessThanOrEqual(button.top);
     expect(outline?.right).toBeGreaterThanOrEqual(button.right);
     expect(outline?.bottom).toBeGreaterThanOrEqual(button.bottom);
-    flip('Also mark the Delete customer button');
+    fireEvent.click(byRole('button', { name: 'Remove mark' }));
     expect(marks().querySelector('.sm-outline')).toBeNull();
     flipEffect('Frame');
     flipEffect('Ribbon');

@@ -27,9 +27,15 @@ const chips = () =>
 const choose = (effect: string) =>
   fireEvent.click(byRole('tab', { name: new RegExp(`^${effect}( On)?$`) }));
 const flip = (name: string) => fireEvent.click(byRole('switch', { name }));
-const target = (name: 'Page' | 'Element') =>
-  byRole('radio', { name }, byRole('radiogroup', { name: 'Target' }));
-const BUTTON_SWITCH = 'Also mark the Delete customer button';
+const cards = () =>
+  within(byRole('tablist', { name: 'Marks' }))
+    .getAllByRole('tab')
+    .map((tab) => tab.textContent);
+const openCard = (name: RegExp) => fireEvent.click(byRole('tab', { name }));
+const PAGE_CARD = /^Whole page/;
+const BUTTON_CARD = /^Delete customer/;
+const markButton = () =>
+  fireEvent.click(byRole('button', { name: 'Mark the Delete customer button' }));
 const status = () => screen.getByText(/^The page shows/).textContent;
 
 describe('REQ-PLAY-001 the playground is the options page’s mark editor around a mock browser', () => {
@@ -55,7 +61,7 @@ describe('REQ-PLAY-001 the playground is the options page’s mark editor around
 
   it('starts with the ribbon, which stays on as the last effect, and shows one effect’s settings', () => {
     render(<Playground t={en.t} />);
-    expect(byRole('tabpanel')).toHaveAccessibleName('Ribbon On');
+    expect(byRole('tabpanel', { name: 'Ribbon On' })).toBeInTheDocument();
     expect(byRole('switch', { name: 'Ribbon' })).toBeDisabled();
     expect(byLabel('Ribbon text')).toHaveValue('PROD');
     choose('Frame');
@@ -67,36 +73,41 @@ describe('REQ-PLAY-001 the playground is the options page’s mark editor around
     expect(byRole('switch', { name: 'Ribbon' })).toBeEnabled();
   });
 
-  it('leaves the sample button unmarked until asked, then edits its mark', () => {
+  it('leaves the sample button unmarked until asked, then edits its mark (D-308)', () => {
     render(<Playground t={en.t} />);
-    expect(screen.queryByRole('radiogroup', { name: 'Target' })).toBeNull();
-    flip(BUTTON_SWITCH);
-    expect(target('Element')).toHaveAttribute('aria-checked', 'true');
+    expect(cards()).toEqual(['Whole pageRibbon']);
+    expect(screen.queryByRole('button', { name: 'Remove mark' })).toBeNull();
+    markButton();
+    expect(cards()).toEqual(['Whole pageRibbon', 'Delete customerOutline']);
+    expect(byRole('tab', { name: BUTTON_CARD })).toHaveAttribute('aria-selected', 'true');
     expect(chips()).toEqual(['Ribbon', 'Outline', 'Tint', 'Stripes']);
     expect(byRole('slider', { name: 'Outline width' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mark the Delete customer button' })).toBeNull();
   });
 
-  it('switches between the page mark and the button mark, and keeps both', () => {
+  it('switches between the page mark and the button mark, each with its own color', () => {
     render(<Playground t={en.t} />);
-    flip(BUTTON_SWITCH);
+    markButton();
     choose('Tint');
     flip('Tint');
-    fireEvent.click(target('Page'));
+    fireEvent.click(byRole('radio', { name: 'Blue' }));
+    openCard(PAGE_CARD);
     expect(chips()).toContain('Watermark');
     expect(byLabel('Ribbon text')).toHaveValue('PROD');
+    expect(byRole('radio', { name: 'Red' })).toHaveAttribute('aria-checked', 'true');
     expect(status()).toBe(
-      'The page shows ribbon in red. The Delete customer button has outline, tint.',
+      'The page shows ribbon in red. The Delete customer button has outline, tint in blue.',
     );
-    fireEvent.click(target('Element'));
+    openCard(BUTTON_CARD);
     expect(byRole('slider', { name: 'Outline width' })).toBeInTheDocument();
+    expect(byRole('radio', { name: 'Blue' })).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('goes back to the page mark when the button’s mark is turned off', () => {
+  it('goes back to the page mark when the button’s mark is removed', () => {
     render(<Playground t={en.t} />);
-    flip(BUTTON_SWITCH);
-    expect(chips()).toContain('Outline');
-    flip(BUTTON_SWITCH);
-    expect(screen.queryByRole('radiogroup', { name: 'Target' })).toBeNull();
+    markButton();
+    fireEvent.click(byRole('button', { name: 'Remove mark' }));
+    expect(cards()).toEqual(['Whole pageRibbon']);
     expect(chips()).toContain('Watermark');
     expect(status()).toBe('The page shows ribbon in red.');
   });
@@ -166,7 +177,7 @@ describe('REQ-PLAY-005 the playground is accessible', () => {
       flip(name);
       expect(await axeViolations(container), name).toEqual([]);
     }
-    flip(BUTTON_SWITCH);
+    markButton();
     fireEvent.click(byRole('button', { name: 'More colors' }));
     const hex = byLabel('Custom color');
     fireEvent.change(hex, { target: { value: 'nope' } });
@@ -181,9 +192,9 @@ describe('REQ-PLAY-005 the playground is accessible', () => {
     choose('Frame');
     flip('Frame');
     expect(status()).toBe('The page shows ribbon, frame in slate.');
-    flip(BUTTON_SWITCH);
+    markButton();
     expect(status()).toBe(
-      'The page shows ribbon, frame in slate. The Delete customer button has outline.',
+      'The page shows ribbon, frame in slate. The Delete customer button has outline in red.',
     );
   });
 });
