@@ -31,7 +31,6 @@ export function EnabledSwitch({
       offText={t('optionsGroupOff')}
       checked={group.enabled}
       onChange={change}
-      spread
       disabled={needsPattern && !group.enabled}
       {...(needsPattern && { description: t('errorSiteGroupNeedsPattern') })}
     />

@@ -1,74 +1,21 @@
-import { RANGES } from '@/core/limits';
 import { presetColor } from '@/core/model/presets';
-import type { ElementEffects, Mark, MarkDraft, PageEffects } from '@/core/model/schema';
-import { nameRibbon } from '@/ui/components/mark-form/effect-catalog';
+import type { MarkDraft } from '@/core/model/schema';
+import { DEFAULT_OUTLINE, nameRibbon } from '@/ui/components/mark-form/effect-catalog';
 
-// Mark drafts the options page builds (REQ-OPT-003): new page marks, and a mark moved to the other
-// target with only the effects that target has (REQ-MARK-001; ranges differ per target).
+// The marks the options page adds (REQ-OPT-003, D-308): one for the whole page, and one per element.
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
+const NEW_MARK = { enabled: true, color: presetColor('red'), textColor: 'auto' } as const;
 
-/** "Add page mark": a red ribbon with the site group's name. */
+/** "Mark the whole page": a red ribbon with the site group's name. */
 export function newPageMark(groupName: string): MarkDraft {
+  return { ...NEW_MARK, target: { kind: 'page' }, effects: { ribbon: nameRibbon(groupName) } };
+}
+
+/** "Add element": a red outline. */
+export function newElementMark(selector: string): MarkDraft {
   return {
-    enabled: true,
-    color: presetColor('red'),
-    textColor: 'auto',
-    target: { kind: 'page' },
-    effects: { ribbon: nameRibbon(groupName) },
+    ...NEW_MARK,
+    target: { kind: 'element', selector },
+    effects: { outline: DEFAULT_OUTLINE },
   };
-}
-
-/** The mark without its ID, as updateMark takes it. */
-export function draftOf(mark: Mark): MarkDraft {
-  const { id: _id, ...draft } = mark;
-  return draft;
-}
-
-function pageEffectsFrom(effects: ElementEffects, groupName: string): PageEffects {
-  const page: PageEffects = {
-    ...(effects.ribbon && { ribbon: effects.ribbon }),
-    ...(effects.tint && {
-      tint: { opacityPct: clamp(effects.tint.opacityPct, ...RANGES.tint.page) },
-    }),
-    ...(effects.stripes && { stripes: { opacityPct: effects.stripes.opacityPct, area: 'edge' } }),
-  };
-  return Object.keys(page).length > 0 ? page : { ribbon: nameRibbon(groupName) };
-}
-
-function elementEffectsFrom(effects: PageEffects): ElementEffects {
-  const element: ElementEffects = {
-    ...(effects.ribbon && { ribbon: effects.ribbon }),
-    ...(effects.tint && {
-      tint: { opacityPct: clamp(effects.tint.opacityPct, ...RANGES.tint.element) },
-    }),
-    ...(effects.stripes && { stripes: { opacityPct: effects.stripes.opacityPct } }),
-  };
-  return Object.keys(element).length > 0
-    ? element
-    : { outline: { widthPx: 2, style: 'solid', pulse: false } };
-}
-
-type PageDraft = Extract<MarkDraft, { target: { kind: 'page' } }>;
-
-/** TypeScript doesn't narrow on the nested `target.kind`, so this guard does. */
-function isPageDraft(draft: MarkDraft): draft is PageDraft {
-  return draft.target.kind === 'page';
-}
-
-/** The mark as a page mark; effects a page doesn't have are dropped (a ribbon if none is left). */
-export function asPageMark(mark: Mark, groupName: string): MarkDraft {
-  const draft = draftOf(mark);
-  if (isPageDraft(draft)) return draft;
-  return { ...draft, target: { kind: 'page' }, effects: pageEffectsFrom(draft.effects, groupName) };
-}
-
-/** The mark as an element mark on `selector`; page-only effects are dropped (an outline if none). */
-export function asElementMark(mark: Mark, selector: string): MarkDraft {
-  const draft = draftOf(mark);
-  const target = { kind: 'element', selector } as const;
-  if (!isPageDraft(draft)) return { ...draft, target };
-  return { ...draft, target, effects: elementEffectsFrom(draft.effects) };
 }

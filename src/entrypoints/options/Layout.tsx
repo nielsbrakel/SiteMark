@@ -15,7 +15,7 @@ import type { Notify, OptionsToast } from './notify';
 import { PageNav } from './PageNav';
 import paneStyles from './Pane.module.css';
 import { createOfferRevoke, RevokeContext } from './patterns/revoke-prompt';
-import { openMark, selectedGroup } from './routes';
+import { linkedMark, selectedGroup } from './routes';
 import { SaveStatusText } from './SaveStatusText';
 import { Sidebar } from './Sidebar';
 import { LanguageControl } from './settings/LanguageControl';
@@ -51,7 +51,7 @@ function GroupPane({ route, state, group, notify, onAdded }: PaneProps): ReactNo
       index={index}
       notify={notify}
       onAdded={onAdded}
-      mark={openMark(route, group)}
+      mark={linkedMark(route, group)}
     />
   );
 }
@@ -105,7 +105,6 @@ export function Layout({ state, isRecovered, route }: LayoutProps): ReactNode {
           selectedId={group?.id}
           onAdded={openNewGroup}
           notify={setToast}
-          hidden={openMark(route, group) !== undefined}
         />
         <main ref={pane.mainRef} className={styles.main}>
           {isRecovered && <UnreadableBanner notify={setToast} />}

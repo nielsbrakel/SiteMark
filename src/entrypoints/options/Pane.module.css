@@ -5,10 +5,6 @@
   min-width: 0;
 }
 
-.pane[hidden] {
-  display: none;
-}
-
 .pane h2 {
   margin: 0;
   font-size: var(--sm-text-xl);
@@ -22,6 +18,66 @@
 
 .pane p {
   margin: 0;
+}
+
+/* The site group's page (D-308): its name as large as a title, sections, and two columns of patterns. */
+.group {
+  container: group / inline-size;
+  gap: var(--sm-space-5);
+}
+
+.group h3 {
+  font-size: var(--sm-text-xl);
+}
+
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--sm-space-3) var(--sm-space-5);
+}
+
+.identity > form {
+  flex: 0 1 420px;
+}
+
+.identity > form input {
+  font-family: var(--sm-font-display);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+/* Focus on the unseen heading (after another site group opened) shows on the name. */
+.group > h2:focus-visible + .identity {
+  outline: 2px solid var(--sm-focus-color);
+  outline-offset: 2px;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sm-space-4);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sm-space-1) var(--sm-space-4);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sm-space-5);
+}
+
+@container group (width >= 720px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
 }
 
 .steps {

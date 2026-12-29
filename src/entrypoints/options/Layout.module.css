@@ -1,5 +1,5 @@
 .page {
-  max-width: 960px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: var(--sm-space-5) var(--sm-space-5) var(--sm-space-6);
   display: grid;
@@ -55,20 +55,16 @@
   }
 }
 
-/* One ruled sheet holds the site groups and the editor; the coral margin line is the sidebar's edge. An
-   open mark takes the whole sheet (D-307). */
+/* One ruled sheet holds the site groups and the editor; the coral margin line is the sidebar's
+   edge. */
 .sheet {
   display: grid;
-  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  grid-template-columns: 264px minmax(0, 1fr);
   align-items: stretch;
   border: 1.5px solid var(--sm-control-border);
   border-radius: var(--sm-radius-lg);
   background: var(--sm-paper);
   box-shadow: var(--sm-lift);
-}
-
-.sheet:has(> .sidebar[hidden]) {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .sidebar {
@@ -78,10 +74,6 @@
   min-width: 0;
   padding: var(--sm-space-5) var(--sm-space-4);
   border-inline-end: 2px solid var(--sm-accent);
-}
-
-.sidebar[hidden] {
-  display: none;
 }
 
 .sidebar h2 {
