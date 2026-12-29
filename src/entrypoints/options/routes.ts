@@ -1,5 +1,5 @@
 import type { SiteGroupId } from '@/core/ids';
-import type { SiteGroup } from '@/core/model/schema';
+import type { Mark, SiteGroup } from '@/core/model/schema';
 import { formatOptionsRoute, type OptionsRoute } from '@/core/options-route';
 
 /** The link to a route, e.g. `#/groups/grp-00000001`. */
@@ -27,4 +27,13 @@ export function selectedGroup(
   if (!route) return groups[0];
   if (route.page !== 'group' && route.page !== 'mark') return undefined;
   return groups.find((group) => group.id === route.groupId) ?? groups[0];
+}
+
+/** The mark whose editor is open (`#/groups/:id/marks/:markId`), if its site group still has it. */
+export function openMark(
+  route: OptionsRoute | undefined,
+  group: SiteGroup | undefined,
+): Mark | undefined {
+  if (route?.page !== 'mark') return undefined;
+  return group?.marks.find((mark) => mark.id === route.markId);
 }

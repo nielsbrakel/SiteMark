@@ -3,7 +3,6 @@ import { RANGES } from '@/core/limits';
 import type { ElementEffects, PageEffects } from '@/core/model/schema';
 import { Switch } from '../Switch';
 import type { TargetKind } from './effect-catalog';
-import styles from './MarkForm.module.css';
 import { Choice, type Effects, Range, type SetEffect } from './setting-controls';
 import { useT } from './translate';
 
@@ -110,7 +109,7 @@ export function OutlineSettings({
         onChange={(style) => set({ ...value, style })}
       />
       <Switch
-        className={styles.switch}
+        spread
         label={t('optionsOutlinePulse')}
         onText={t('optionsGroupOn')}
         offText={t('optionsGroupOff')}

@@ -1,9 +1,10 @@
-import { Fragment, type ReactNode, useEffect, useId, useRef } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import type { Command } from '@/core/commands/command';
 import type { MarkId } from '@/core/ids';
-import type { Mark, SiteGroup } from '@/core/model/schema';
+import type { SiteGroup } from '@/core/model/schema';
 import { t } from '@/lib/i18n/browser-source';
 import { Button } from '@/ui/components/Button';
+import { ColorChip } from '@/ui/components/ColorChip';
 import { IconButton } from '@/ui/components/IconButton';
 import { CloseIcon } from '@/ui/components/icons';
 import { HelpTip } from '@/ui/HelpTip';
@@ -11,19 +12,15 @@ import { commandErrorText } from '../command-error';
 import type { Notify } from '../notify';
 import { hrefOf, navigate } from '../routes';
 import { sendTracked } from '../save-status';
-import { useCloseFocus } from '../use-close-focus';
 import { useRemovalFocus } from '../use-removal-focus';
 import styles from './MarkEditor.module.css';
+import { MarkSummary } from './MarkSummary';
 import { newPageMark } from './mark-drafts';
-import { markSummary, markSummaryParts, SEPARATOR } from './mark-summary';
+import { markSummary } from './mark-summary';
 
 export type MarkListProps = {
   readonly group: SiteGroup;
   readonly notify: Notify;
-  /** The mark whose editor is open; closing it puts focus back on its Edit link. */
-  readonly openMarkId?: MarkId | undefined;
-  /** The children render the open mark's editor under the list. */
-  readonly children?: ReactNode;
 };
 
 async function send(command: Command, notify: Notify, onDone?: () => void): Promise<void> {
@@ -32,25 +29,13 @@ async function send(command: Command, notify: Notify, onDone?: () => void): Prom
   onDone?.();
 }
 
-/** A mark's summary line, with its user text out of reach of page translators (REQ-I18N-003). */
-function SummaryText({ mark }: { readonly mark: Mark }): ReactNode {
-  return markSummaryParts(mark).map((part, index) => (
-    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one line never move.
-    <Fragment key={index}>
-      {index > 0 && SEPARATOR}
-      {part.isUserText ? <span translate="no">{part.text}</span> : part.text}
-    </Fragment>
-  ));
-}
-
-/** The site group's marks (REQ-OPT-003): a line each, with Edit and Remove, and Add page mark. */
-export function MarkList({ group, notify, openMarkId, children }: MarkListProps): ReactNode {
+/** The site group's marks (REQ-OPT-003): a line each with its color, Edit and Remove, and Add page mark. */
+export function MarkList({ group, notify }: MarkListProps): ReactNode {
   const headingId = useId();
   const focus = useRemovalFocus(
     group.marks.map((mark) => mark.id),
     headingId,
   );
-  useCloseFocus(openMarkId, focus.listRef);
   // The marks before Add page mark: the one that shows up after it opens its editor.
   const before = useRef<ReadonlySet<MarkId> | undefined>(undefined);
   useEffect(() => {
@@ -84,8 +69,9 @@ export function MarkList({ group, notify, openMarkId, children }: MarkListProps)
           const remove = { type: 'removeMark', groupId: group.id, markId: mark.id } as const;
           return (
             <li key={mark.id} className={styles.item}>
+              <ColorChip color={mark.color} />
               <span data-summary className={styles.summary}>
-                <SummaryText mark={mark} />
+                <MarkSummary mark={mark} />
               </span>
               <a
                 href={hrefOf(route)}
@@ -107,7 +93,6 @@ export function MarkList({ group, notify, openMarkId, children }: MarkListProps)
         })}
       </ul>
       <Button onClick={() => void add()}>{t('optionsAddPageMark')}</Button>
-      {children}
     </section>
   );
 }

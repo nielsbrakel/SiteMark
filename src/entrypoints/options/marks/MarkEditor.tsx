@@ -3,12 +3,12 @@ import type { Mark, MarkDraft, SiteGroup } from '@/core/model/schema';
 import { PREVIEW_ADDRESS, previewPlan } from '@/core/options/preview-plan';
 import { t } from '@/lib/i18n/browser-source';
 import { MarkPreview } from '@/ui/components/MarkPreview';
-import { ColorFields } from '@/ui/components/mark-form/ColorFields';
-import { EffectsFieldset } from '@/ui/components/mark-form/EffectsFieldset';
-import { TextColorField } from '@/ui/components/mark-form/TextColorField';
+import { type MarkChange, MarkWorkbench } from '@/ui/components/mark-form/MarkWorkbench';
 import type { Notify } from '../notify';
+import pane from '../Pane.module.css';
 import { groupHref } from '../routes';
 import styles from './MarkEditor.module.css';
+import { MarkSummary } from './MarkSummary';
 import { draftOf } from './mark-drafts';
 import { updateMark } from './mark-update';
 import { TargetFields } from './TargetFields';
@@ -19,10 +19,27 @@ export type MarkEditorProps = {
   readonly notify: Notify;
 };
 
+/** The live preview (REQ-MARK-013). */
+function EditorPreview({ group, mark }: Pick<MarkEditorProps, 'group' | 'mark'>): ReactNode {
+  const plan = useMemo(() => previewPlan(group, mark), [group, mark]);
+  return (
+    <MarkPreview
+      plan={plan}
+      label={t('optionsPreview')}
+      pageTitle={t('previewPageTitle')}
+      address={PREVIEW_ADDRESS}
+      labels={{
+        collapseBanner: t('markerCollapseBanner'),
+        expandBanner: t('markerExpandBanner'),
+      }}
+    />
+  );
+}
+
 /**
- * The mark editor (REQ-OPT-003): target and selector, colors, the effects of the target, and a
- * live preview (REQ-MARK-013). Every change is saved as an updateMark command. The command replaces the
- * whole mark, so a change is shown, and built on by the next one, before the background stored it.
+ * The mark editor (REQ-OPT-003): the shared Workbench (D-307) with the live preview and the mark's
+ * target and selector. Every change is saved as an updateMark command. The command replaces the whole
+ * mark, so a change is shown, and built on by the next one, before the background stored it.
  */
 export function MarkEditor({ group, mark: stored, notify }: MarkEditorProps): ReactNode {
   const headingId = useId();
@@ -35,7 +52,6 @@ export function MarkEditor({ group, mark: stored, notify }: MarkEditorProps): Re
   }, []);
   const [unsaved, setUnsaved] = useState<Mark>();
   const mark = unsaved ?? stored;
-  const plan = useMemo(() => previewPlan(group, mark), [group, mark]);
   const save = async (change: Partial<MarkDraft>) => {
     const next = { ...mark, ...change } as Mark;
     setUnsaved(next);
@@ -43,43 +59,38 @@ export function MarkEditor({ group, mark: stored, notify }: MarkEditorProps): Re
     setUnsaved((current) => (current === next ? undefined : current));
     return refused;
   };
-  const saveEffects = async (effects: Mark['effects']) => {
-    const refused = await save({ effects });
-    if (refused) notify({ text: refused });
+  // The color and text fields show a refusal themselves; the effects have no place for it.
+  const saveChange = async (change: MarkChange) => {
+    const refused = await save(change as Partial<MarkDraft>);
+    if (refused && change.effects) notify({ text: refused });
+    return refused;
   };
   return (
-    <section ref={sectionRef} className={styles.editor} aria-labelledby={headingId}>
-      <div className={styles.header}>
-        <h3 id={headingId} ref={headingRef} tabIndex={-1}>
-          {t('optionsEditMark')}
-        </h3>
-        <a className="sm-link" href={groupHref(group.id)}>
-          {t('optionsCloseMark')}
-        </a>
-      </div>
-      <TargetFields groupName={group.name} mark={mark} onSave={save} notify={notify} />
-      <ColorFields color={mark.color} onSave={(color) => save({ color })} />
-      <TextColorField
+    <section ref={sectionRef} className={pane.pane} aria-labelledby={headingId}>
+      <a
+        className={`sm-link ${styles.back}`}
+        href={groupHref(group.id)}
+        aria-label={t('optionsBackToGroup', group.name)}
+      >
+        <span translate="no">{group.name}</span>
+      </a>
+      <h2 className={styles.heading} id={headingId} ref={headingRef} tabIndex={-1}>
+        {t('optionsEditMark')}
+      </h2>
+      <p data-summary className={styles.which}>
+        <MarkSummary mark={mark} />
+      </p>
+      <MarkWorkbench
+        target={mark.target.kind}
         color={mark.color}
         textColor={mark.textColor}
-        onSave={(textColor) => save({ textColor })}
-      />
-      <EffectsFieldset
-        target={mark.target.kind}
         effects={mark.effects}
         groupName={group.name}
-        onSave={(effects) => void saveEffects(effects)}
-      />
-      <MarkPreview
-        plan={plan}
-        label={t('optionsPreview')}
-        pageTitle={t('previewPageTitle')}
-        address={PREVIEW_ADDRESS}
-        labels={{
-          collapseBanner: t('markerCollapseBanner'),
-          expandBanner: t('markerExpandBanner'),
-        }}
-      />
+        onSave={saveChange}
+        preview={<EditorPreview group={group} mark={mark} />}
+      >
+        <TargetFields groupName={group.name} mark={mark} onSave={save} notify={notify} />
+      </MarkWorkbench>
     </section>
   );
 }

@@ -55,7 +55,8 @@
   }
 }
 
-/* One ruled sheet holds the site groups and the editor; the coral margin line is the sidebar's edge. */
+/* One ruled sheet holds the site groups and the editor; the coral margin line is the sidebar's edge. An
+   open mark takes the whole sheet (D-307). */
 .sheet {
   display: grid;
   grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
@@ -66,6 +67,10 @@
   box-shadow: var(--sm-lift);
 }
 
+.sheet:has(> .sidebar[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .sidebar {
   display: grid;
   align-content: start;
@@ -73,6 +78,10 @@
   min-width: 0;
   padding: var(--sm-space-5) var(--sm-space-4);
   border-inline-end: 2px solid var(--sm-accent);
+}
+
+.sidebar[hidden] {
+  display: none;
 }
 
 .sidebar h2 {
