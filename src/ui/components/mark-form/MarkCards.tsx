@@ -55,6 +55,11 @@ function useOpenedCardFocus(selectedId: string | undefined, headingId: string) {
   return rowRef;
 }
 
+/** Cards can push the editor out of sight (a phone, many marks): choosing one then scrolls to it. */
+function showPanel(panel: HTMLElement | null): void {
+  if (panel && panel.getBoundingClientRect().top > innerHeight * 0.66) panel.scrollIntoView();
+}
+
 /**
  * A site group's marks as picture cards (D-308), shared by the options page and the playground: a tab
  * list whose one panel is the open mark's editor, so choosing a card swaps the editor in place.
@@ -72,6 +77,7 @@ export function MarkCards({
     const card = cards[index];
     if (card) onSelect(card.id);
   });
+  const panelRef = useRef<HTMLDivElement>(null);
   const rowRef = useOpenedCardFocus(selectedId, labelledBy);
   return (
     <>
@@ -79,7 +85,15 @@ export function MarkCards({
         {cards.length > 0 && (
           <div role="tablist" aria-labelledby={labelledBy} className={styles.cards}>
             {cards.map((card, index) => (
-              <button key={card.id} {...tabs.tab(index)} className={`${styles.card} sm-pick`}>
+              <button
+                key={card.id}
+                {...tabs.tab(index)}
+                onClick={() => {
+                  onSelect(card.id);
+                  showPanel(panelRef.current);
+                }}
+                className={`${styles.card} sm-pick`}
+              >
                 <MarkPicture color={card.color} target={card.target} effects={card.effects} />
                 <span className={styles.text}>
                   <span className={styles.name}>{card.name}</span>
@@ -94,7 +108,7 @@ export function MarkCards({
         {actions}
       </div>
       {selected >= 0 && (
-        <div {...tabs.panel} className={styles.panel}>
+        <div ref={panelRef} {...tabs.panel} className={styles.panel}>
           {children}
         </div>
       )}

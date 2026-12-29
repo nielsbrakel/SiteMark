@@ -1,4 +1,4 @@
-import type { SiteGroupId } from '@/core/ids';
+import type { MarkId, SiteGroupId } from '@/core/ids';
 import type { Mark, SiteGroup } from '@/core/model/schema';
 import { formatOptionsRoute, type OptionsRoute } from '@/core/options-route';
 
@@ -14,6 +14,11 @@ export function groupHref(groupId: SiteGroupId): string {
 /** Opens a route; the hash router follows the hashchange. */
 export function navigate(route: OptionsRoute): void {
   location.hash = formatOptionsRoute(route);
+}
+
+/** Opens a mark on its site group's page, in place of the one that was open: Back leaves the group. */
+export function showMark(groupId: SiteGroupId, markId: MarkId): void {
+  location.replace(hrefOf({ page: 'mark', groupId, markId }));
 }
 
 /**

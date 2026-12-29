@@ -8,7 +8,7 @@ import { type MarkCard, MarkCards } from '@/ui/components/mark-form/MarkCards';
 import { HelpTip } from '@/ui/HelpTip';
 import type { Notify } from '../notify';
 import styles from '../Pane.module.css';
-import { navigate } from '../routes';
+import { showMark } from '../routes';
 import { AddElementForm } from './AddElementForm';
 import { MarkEditor } from './MarkEditor';
 import { MarkName } from './MarkSummary';
@@ -22,9 +22,9 @@ export type MarkSectionProps = {
   readonly notify: Notify;
 };
 
-const cardOf = (mark: Mark): MarkCard => ({
+const cardOf = (mark: Mark, index: number): MarkCard => ({
   id: mark.id,
-  name: <MarkName mark={mark} />,
+  name: <MarkName mark={mark} nth={index + 1} />,
   target: mark.target.kind,
   color: mark.color,
   effects: mark.effects,
@@ -43,8 +43,9 @@ export function MarkSection({ group, linked, notify }: MarkSectionProps): ReactN
   useEffect(() => {
     if (isLinked.current) sectionRef.current?.scrollIntoView({ block: 'start' });
   }, []);
-  const addMark = useAddMark(group);
+  const { addMark, addedId } = useAddMark(group);
   const pageMarks = group.marks.filter((mark) => mark.target.kind === 'page');
+  // Page marks first, so a card's place is also its number among them.
   const marks = [...pageMarks, ...group.marks.filter((mark) => mark.target.kind === 'element')];
   const open = linked ?? marks[0];
   const markPage = async () => {
@@ -65,7 +66,7 @@ export function MarkSection({ group, linked, notify }: MarkSectionProps): ReactN
         selectedId={open?.id}
         onSelect={(id) => {
           const mark = marks.find((candidate) => candidate.id === id);
-          if (mark) navigate({ page: 'mark', groupId: group.id, markId: mark.id });
+          if (mark) showMark(group.id, mark.id);
         }}
         actions={
           <>
@@ -75,7 +76,7 @@ export function MarkSection({ group, linked, notify }: MarkSectionProps): ReactN
               </Button>
             )}
             {/* Keyed: a new mark folds and empties the form. */}
-            <Fold key={group.marks.length} label={t('optionsAddElement')}>
+            <Fold key={addedId} label={t('optionsAddElement')}>
               <AddElementForm onAdd={(selector) => addMark(newElementMark(selector))} />
             </Fold>
           </>

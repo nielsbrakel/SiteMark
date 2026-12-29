@@ -25,11 +25,7 @@ export function AddElementForm({ onAdd }: AddElementFormProps): ReactNode {
     if (refused) input.current?.focus();
   };
   return (
-    <form
-      className={form.form}
-      aria-label={t('optionsAddElement')}
-      onSubmit={(event) => void add(event)}
-    >
+    <form className={form.form} onSubmit={(event) => void add(event)}>
       <Field
         label={t('optionsSelector')}
         description={t('optionsSelectorHelp')}
