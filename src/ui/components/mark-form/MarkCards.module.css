@@ -1,0 +1,76 @@
+.row,
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-3);
+}
+
+.card {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sm-space-3);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--sm-space-2) var(--sm-space-4) var(--sm-space-2) var(--sm-space-2);
+  border: 1.5px solid var(--sm-control-border);
+  border-radius: var(--sm-radius-md);
+  background: var(--sm-surface-2);
+  box-shadow: var(--sm-lift-sm);
+  color: var(--sm-text);
+  font: inherit;
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
+}
+
+.card:hover {
+  background: var(--sm-soft);
+}
+
+/* The coral outline of the current list item (D-296), clear of the card's own border. */
+.cards .card[aria-selected='true']::after {
+  inset: -6px;
+  transform: rotate(-0.6deg);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  max-width: 24ch;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  color: var(--sm-text-muted);
+  font-size: var(--sm-text-sm);
+  font-weight: 400;
+}
+
+.panel {
+  min-width: 0;
+  padding: var(--sm-space-5);
+  border: 1.5px solid var(--sm-control-border);
+  border-radius: var(--sm-radius-lg);
+  background: var(--sm-panel);
+  box-shadow: var(--sm-lift);
+}
+
+/* A phone stacks the cards at full width. */
+@media (width <= 720px) {
+  .cards,
+  .card {
+    width: 100%;
+  }
+
+  .panel {
+    padding: var(--sm-space-4) var(--sm-space-3);
+  }
+}

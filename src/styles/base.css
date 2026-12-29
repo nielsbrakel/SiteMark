@@ -71,18 +71,18 @@ pre code {
 }
 
 /* Selection marks (D-296): header links (on the board) a wavy underline in the text color; borderless
-   list items (rows, topics) a coral outline drawn a degree off true. Both come with bold or an
+   list items (rows, topics, cards) a coral outline drawn a degree off true. Both come with bold or an
    underline, so never color alone. */
 .sm-pick {
   position: relative;
 }
 
-.sm-pick[aria-current='page'] {
+.sm-pick:is([aria-current='page'], [aria-selected='true']) {
   color: var(--sm-text);
   font-weight: 600;
 }
 
-.sm-pick[aria-current='page']::after {
+.sm-pick:is([aria-current='page'], [aria-selected='true'])::after {
   content: '';
   position: absolute;
   inset: -2px -2px -2px -3px;
@@ -134,6 +134,16 @@ pre code {
 .sm-button--primary {
   background: var(--sm-accent);
   color: var(--sm-on-accent);
+}
+
+/* A wavy divider (a tiled wave used as a mask, so it takes the text color). */
+.sm-wave {
+  height: 6px;
+  margin: 0;
+  border: 0;
+  background: var(--sm-text);
+  mask: url('../assets/wave.svg') repeat-x center / 16px 6px;
+  opacity: 0.45;
 }
 
 /* Washi tape across the top edge of a sheet: striped, translucent, decoration only. Set --tape to
@@ -200,7 +210,7 @@ pre code {
     outline-color: Highlight;
   }
 
-  .sm-pick[aria-current='page']::after {
+  .sm-pick:is([aria-current='page'], [aria-selected='true'])::after {
     border-color: Highlight;
   }
 

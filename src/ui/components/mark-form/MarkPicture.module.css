@@ -1,0 +1,124 @@
+/* A 72 x 48 page: two lines of text and a button. An effect covers its nearest positioned box: the
+   page, or the button for an element mark. */
+.picture {
+  position: relative;
+  flex: none;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  width: 72px;
+  height: 48px;
+  padding: 11px 24px 0 9px;
+  overflow: hidden;
+  border: 1.5px solid var(--sm-control-border);
+  border-radius: var(--sm-radius-md);
+  background: var(--sm-surface);
+
+  /* The mark color is information: keep it in forced-colors mode. */
+  forced-color-adjust: none;
+}
+
+.line {
+  height: 3px;
+  background: var(--sm-text);
+  opacity: 0.55;
+}
+
+.button {
+  position: relative;
+  width: 26px;
+  height: 13px;
+  background: var(--sm-border);
+}
+
+.picture [data-effect] {
+  position: absolute;
+  inset: 0;
+}
+
+.picture [data-effect='frame'] {
+  border: 3px solid var(--sm-chip-color);
+}
+
+.picture [data-effect='outline'] {
+  inset: -3px;
+  border: 2px solid var(--sm-chip-color);
+}
+
+.picture [data-effect='tint'] {
+  background: var(--sm-chip-color);
+  opacity: 0.2;
+}
+
+.button [data-effect='tint'] {
+  opacity: 0.5;
+}
+
+.picture [data-effect='stripes'] {
+  background: repeating-linear-gradient(45deg, var(--sm-chip-color) 0 3px, transparent 3px 7px);
+  opacity: 0.4;
+}
+
+.picture [data-effect='banner'] {
+  inset: 0 0 auto;
+  height: 8px;
+  background: var(--sm-chip-color);
+}
+
+.picture [data-effect='banner'][data-at='bottom'] {
+  inset: auto 0 0;
+}
+
+.picture [data-effect='watermark'] {
+  inset: 14px 6px auto auto;
+  width: 40px;
+  height: 14px;
+  background: var(--sm-chip-color);
+  opacity: 0.25;
+  transform: rotate(-20deg);
+}
+
+/* The browser tab's icon and title prefix, in the page's corner. */
+.picture [data-effect='favicon'],
+.picture [data-effect='titlePrefix'] {
+  inset: 3px auto auto 9px;
+  width: 6px;
+  height: 6px;
+  background: var(--sm-chip-color);
+}
+
+.picture [data-effect='titlePrefix'] {
+  inset-inline-start: 18px;
+  width: 16px;
+}
+
+/* A ribbon crosses a corner. */
+.picture [data-effect='ribbon'] {
+  inset: 7px -15px auto auto;
+  width: 52px;
+  height: 9px;
+  background: var(--sm-chip-color);
+  transform: rotate(45deg);
+}
+
+.picture [data-effect='ribbon'][data-at='top-left'] {
+  inset: 7px auto auto -15px;
+  transform: rotate(-45deg);
+}
+
+.picture [data-effect='ribbon'][data-at='bottom-left'] {
+  inset: auto auto 7px -15px;
+}
+
+.picture [data-effect='ribbon'][data-at='bottom-right'] {
+  inset: auto -15px 7px auto;
+  transform: rotate(-45deg);
+}
+
+/* The button is too small for a corner to cross: its ribbon is a tag on its right end. */
+.button [data-effect='ribbon'][data-at] {
+  inset: -4px -6px auto auto;
+  width: 16px;
+  height: 7px;
+  transform: rotate(20deg);
+}

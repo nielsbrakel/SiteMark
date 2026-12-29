@@ -63,11 +63,12 @@ export function EffectTabs<T extends TargetKind>({
           </button>
         ))}
       </div>
+      <hr className="sm-wave" />
       {/* Keyed: another effect's fields start fresh, and a change still waiting is saved (REQ-OPT-006). */}
-      <div key={name} {...tabs.panel} className={`sm-tape ${styles.panel}`}>
+      <div key={name} {...tabs.panel} className={styles.settings}>
         <Switch
           spread
-          label={t(EFFECT_NAMES[name])}
+          label={<span className={styles.effectName}>{t(EFFECT_NAMES[name])}</span>}
           onText={t('optionsGroupOn')}
           offText={t('optionsGroupOff')}
           checked={isOn(name)}
@@ -76,14 +77,16 @@ export function EffectTabs<T extends TargetKind>({
           onChange={(on) => set(on ? defaultEffect(name, target, groupName) : undefined)}
         />
         {isOn(name) && (
-          <EffectSettings
-            name={name}
-            effects={effects as PageEffects & ElementEffects}
-            target={target}
-            set={set}
-          />
+          <div className={styles.fields}>
+            <EffectSettings
+              name={name}
+              effects={effects as PageEffects & ElementEffects}
+              target={target}
+              set={set}
+            />
+            {(name === 'ribbon' || name === 'banner') && textColorField}
+          </div>
         )}
-        {isOn(name) && (name === 'ribbon' || name === 'banner') && textColorField}
       </div>
     </div>
   );
