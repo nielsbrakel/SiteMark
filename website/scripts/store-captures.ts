@@ -97,7 +97,8 @@ async function options(env: Env, route: string, t: Say) {
   const swatches = page
     .getByRole('radiogroup')
     .filter({ has: page.getByRole('radio', { name: t('colorRed') }) });
-  const panel = page.getByRole('tabpanel');
+  // The chosen effect's settings: the tab panel inside the open mark's own.
+  const panel = page.getByRole('tabpanel').getByRole('tabpanel');
   const [colors, settings, preview] = await Promise.all(
     [swatches, panel, figure].map((part) => part.boundingBox()),
   );
