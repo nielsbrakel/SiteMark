@@ -113,6 +113,7 @@ describe('REQ-OPT-006 changes save themselves, debounced, with a subtle Saved st
 
   it('saves the native color picker once it stops moving', async () => {
     const background = await openAt(`#/groups/${prod.id}/marks/${tinted.id}`);
+    fireEvent.click(byRole('button', { name: 'More colors' }));
     const picker = byLabel('Pick a color');
     type(picker, '#111111', '#222222', '#333333');
     expect(picker).toHaveValue('#333333');
