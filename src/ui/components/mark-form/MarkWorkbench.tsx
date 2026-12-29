@@ -24,6 +24,10 @@ export type MarkWorkbenchProps<T extends TargetKind> = {
   readonly onSave: (change: MarkChange<T>) => Promise<string | undefined>;
   /** The host's mock browser window, which stays in view. */
   readonly preview: ReactNode;
+  /** One line under the preview: what the mark marks and how. */
+  readonly caption?: ReactNode;
+  /** Removes the mark; a mark that has to stay has no Remove button. */
+  readonly onRemove?: () => void;
   /** The host's controls for what the mark marks, next to the color. */
   readonly children?: ReactNode;
 };
